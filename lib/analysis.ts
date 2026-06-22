@@ -1,44 +1,46 @@
 import OpenAI from "openai";
-import type { AnalysisInput, AnalysisReport, CompetitorInput } from "@/lib/types";
-import { coerceAnalysisReport } from "@/lib/report-utils";
+import { coerceOfferAnalysisReport } from "@/lib/report-utils";
+import type {
+  OfferAnalysisReport,
+  OpportunityGoal,
+  OpportunityInput
+} from "@/lib/types";
 
 const reportJsonContract = `{
-  "globalScore": number,
-  "price": {
-    "currentPrice": number,
-    "competitiveRange": {
-      "min": number,
-      "max": number,
-      "rationale": string
-    },
-    "fastSalePrice": number,
-    "marginPrice": number,
-    "analysis": string
+  "reportVersion": "offer_v1",
+  "opportunityScore": number,
+  "confidence": {
+    "level": "low" | "medium" | "high",
+    "reason": string
   },
-  "optimizedTitle": string,
-  "optimizedDescription": string,
-  "weaknesses": string[],
-  "competitorAnalysis": {
-    "summary": string,
-    "priceSignals": string[],
-    "positioningGaps": string[],
-    "userProvidedSignals": string[]
+  "priceAnalysis": {
+    "proposedPrice": number,
+    "minimumPrice": number,
+    "recommendedPrice": number,
+    "ambitiousPrice": number,
+    "implicitHourlyRate": number | null,
+    "estimatedCosts": number,
+    "negotiationRoom": string,
+    "analysis": string,
+    "assumptions": string[]
   },
-  "photoAdvice": {
-    "wornPhoto": string,
-    "labelPhoto": string,
-    "flawsPhoto": string,
-    "materialPhoto": string,
-    "fitPhoto": string
+  "quoteDiagnostic": {
+    "strengths": string[],
+    "weaknesses": string[],
+    "scopeRisks": string[],
+    "missingInformation": string[]
   },
+  "improvedProposal": string,
+  "clientReply": string,
+  "objectionResponses": [
+    { "objection": string, "response": string }
+  ],
   "actionPlan": string[],
   "finalVerdict": {
-    "keepPrice": { "recommended": boolean, "reason": string },
-    "lowerPrice": { "recommended": boolean, "reason": string },
-    "improveTitle": { "recommended": boolean, "reason": string },
-    "retakePhotos": { "recommended": boolean, "reason": string },
-    "addMeasurements": { "recommended": boolean, "reason": string },
-    "summary": string
+    "status": "send" | "raise_price" | "reduce_scope" | "clarify" | "negotiate" | "follow_up",
+    "headline": string,
+    "summary": string,
+    "nextMove": string
   }
 }`;
 
@@ -66,9 +68,9 @@ type GenerateAnalysisOptions = {
 };
 
 export async function generateAnalysisReport(
-  input: AnalysisInput,
+  input: OpportunityInput,
   options: GenerateAnalysisOptions = {}
-): Promise<AnalysisReport> {
+): Promise<OfferAnalysisReport> {
   const apiKey = process.env.OPENAI_API_KEY;
   const model = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
 
@@ -106,39 +108,41 @@ export async function generateAnalysisReport(
         {
           role: "system",
           content: [
-            "Tu es un consultant revente textile pour Vinted, friperies et petits e-commerçants.",
-            "Ton ton est direct, concret, orienté vente. Tu donnes des recommandations prêtes à appliquer.",
-            "Tu ne proposes jamais de scraping automatique et tu n'inventes pas de données externes.",
-            "Si l'utilisateur fournit peu d'informations, tu fais des hypothèses prudentes et tu expliques quoi vérifier.",
-            "Tu optimises surtout prix, titre, description, photos, mesures et positionnement concurrentiel."
+            "Tu es un consultant commercial pour freelances, indépendants et micro-entrepreneurs francophones.",
+            "Tu aides à cadrer une mission, fixer un prix, améliorer une proposition et répondre au prospect.",
+            "Ton ton est direct, concret, professionnel et orienté signature sans pression commerciale artificielle.",
+            "Tu n'inventes jamais de tarif de marché, de norme, de fiscalité ou d'information absente.",
+            "Tu fondes les prix uniquement sur le temps, les coûts, le périmètre, la valeur décrite, le prix envisagé et le budget communiqué.",
+            "Si les informations sont insuffisantes, tu fais des hypothèses prudentes et les listes explicitement.",
+            "Tu protèges la marge en proposant de réduire le périmètre avant d'accorder une remise.",
+            "Tu ne fournis pas de conseil juridique, fiscal ou comptable."
           ].join(" ")
         },
         {
           role: "user",
           content: [
-            "Génère un rapport IA très utile au format JSON strict.",
-            "Le rapport doit aider à vendre plus vite ou avec plus de marge sur une marketplace type Vinted.",
+            "Génère un rapport commercial actionnable au format JSON strict.",
             "Le plan d'action doit contenir exactement 5 étapes.",
-            "La description optimisée doit être prête à copier-coller.",
+            "La proposition améliorée et la réponse client doivent être immédiatement prêtes à copier-coller.",
+            "Donne 3 à 5 réponses aux objections les plus probables, adaptées au contexte.",
+            "Le score évalue la clarté du besoin, du périmètre, du prix, de la valeur et de la prochaine étape.",
             `Contrat JSON: ${reportJsonContract}`,
-            `Article: ${input.itemName}`,
-            `Type d'article: ${input.itemType || "non fourni"}`,
-            `Marque: ${input.brand || "non fournie"}`,
-            `Taille: ${input.sizeLabel || "non fournie"}`,
-            `État: ${input.itemCondition || "non fourni"}`,
-            `Catégorie: ${input.category}`,
-            `Prix actuel: ${input.currentPrice} EUR`,
-            `Prix d'achat: ${formatOptionalMoney(input.purchasePrice)}`,
-            `Objectif vendeur: ${input.saleGoal === "margin" ? "maximiser la marge" : "vendre vite"}`,
-            `Favoris observés: ${formatOptionalNumber(input.observedFavorites)}`,
-            `Vues observées: ${formatOptionalNumber(input.observedViews)}`,
-            `Description actuelle: ${input.currentDescription || "non fournie"}`,
-            `Concurrents fournis par l'utilisateur: ${JSON.stringify(input.competitors)}`,
-            `Photos ou captures fournies: ${input.photoSummary.join(", ") || "aucune"}`
+            `Prospect ou projet: ${input.prospectName}`,
+            `Métier de l'indépendant: ${input.userProfession}`,
+            `Type de prestation: ${input.serviceType}`,
+            `Besoin client: ${input.clientNeed}`,
+            `Livrables prévus: ${input.deliverables}`,
+            `Temps estimé: ${input.estimatedHours} heures`,
+            `Frais ou coûts: ${formatOptionalMoney(input.estimatedCosts)}`,
+            `Prix envisagé: ${input.proposedPrice} EUR`,
+            `Budget annoncé: ${formatOptionalMoney(input.clientBudget)}`,
+            `Proposition actuelle: ${input.currentProposal || "non fournie"}`,
+            `Dernier message client: ${input.lastClientMessage || "non fourni"}`,
+            `Objectif: ${formatGoal(input.goal)}`
           ].join("\n")
         }
       ],
-      temperature: 0.35
+      temperature: 0.3
     });
   } catch (error) {
     throw new AnalysisGenerationError(
@@ -164,10 +168,9 @@ export async function generateAnalysisReport(
   }
 
   try {
-    return coerceAnalysisReport(JSON.parse(raw), {
-      currentPrice: input.currentPrice,
-      itemName: input.itemName,
-      category: input.category
+    return coerceOfferAnalysisReport(JSON.parse(raw), {
+      proposedPrice: input.proposedPrice,
+      prospectName: input.prospectName
     });
   } catch (error) {
     throw new AnalysisGenerationError(
@@ -185,6 +188,261 @@ export async function generateAnalysisReport(
       }
     );
   }
+}
+
+function generateHeuristicReport(input: OpportunityInput): OfferAnalysisReport {
+  const costs = Math.max(0, input.estimatedCosts ?? 0);
+  const price = Math.max(1, input.proposedPrice);
+  const contribution = Math.max(0, price - costs);
+  const implicitHourlyRate =
+    input.estimatedHours > 0 ? roundMoney(contribution / input.estimatedHours) : null;
+  const minimumPrice = roundMoney(Math.max(costs * 1.2, costs + contribution * 0.72));
+  const budgetAnchor =
+    input.clientBudget && input.clientBudget > 0
+      ? Math.min(input.clientBudget, price * 1.25)
+      : price;
+  const recommendedPrice = roundMoney(
+    Math.max(minimumPrice, input.goal === "sign_fast" ? Math.min(price, budgetAnchor) : budgetAnchor)
+  );
+  const ambitiousPrice = roundMoney(
+    Math.max(recommendedPrice, input.clientBudget ?? recommendedPrice * 1.18)
+  );
+  const hasProposal = input.currentProposal.trim().length >= 120;
+  const hasMessage = input.lastClientMessage.trim().length >= 20;
+  const hasBudget = Number.isFinite(input.clientBudget);
+  const score = clampScore(
+    5.2 +
+      (input.clientNeed.length >= 100 ? 0.8 : 0) +
+      (input.deliverables.length >= 80 ? 0.8 : 0) +
+      (hasProposal ? 0.7 : 0) +
+      (hasMessage ? 0.4 : 0) +
+      (hasBudget ? 0.5 : 0) +
+      (input.estimatedHours > 0 ? 0.5 : 0) -
+      (price <= costs ? 1.2 : 0)
+  );
+
+  return {
+    reportVersion: "offer_v1",
+    opportunityScore: score,
+    confidence: {
+      level: hasBudget && hasProposal && hasMessage ? "high" : hasProposal ? "medium" : "low",
+      reason:
+        hasBudget && hasProposal
+          ? "Le budget, le périmètre et la proposition donnent des repères exploitables."
+          : "Le rapport utilise des hypothèses prudentes car certaines informations commerciales manquent."
+    },
+    priceAnalysis: {
+      proposedPrice: roundMoney(price),
+      minimumPrice,
+      recommendedPrice,
+      ambitiousPrice,
+      implicitHourlyRate,
+      estimatedCosts: roundMoney(costs),
+      negotiationRoom:
+        input.goal === "negotiate"
+          ? "Garde le prix recommandé comme ancre. En cas de baisse, retire un livrable ou limite les allers-retours."
+          : "Ne remets pas immédiatement le prix en cause : clarifie d’abord la valeur, le périmètre et le calendrier.",
+      analysis: buildPriceAnalysis(
+        input,
+        minimumPrice,
+        recommendedPrice,
+        ambitiousPrice,
+        implicitHourlyRate
+      ),
+      assumptions: buildAssumptions(input)
+    },
+    quoteDiagnostic: {
+      strengths: [
+        `La prestation "${input.serviceType}" est clairement identifiée.`,
+        input.deliverables.length >= 80
+          ? "Les livrables donnent déjà une base concrète à la proposition."
+          : "Le besoin client permet de commencer à structurer une offre."
+      ],
+      weaknesses: [
+        ...(hasProposal
+          ? []
+          : ["La proposition actuelle est trop courte ou absente pour défendre clairement la valeur."]),
+        ...(hasBudget
+          ? []
+          : ["Le budget du prospect n’est pas connu : évite d’en déduire une capacité de paiement."])
+      ],
+      scopeRisks: [
+        "Le nombre d’allers-retours et les demandes hors périmètre doivent être limités.",
+        "Le calendrier et les dépendances côté client doivent être confirmés avant démarrage."
+      ],
+      missingInformation: [
+        ...(hasMessage ? [] : ["Le dernier message du prospect aiderait à adapter la réponse."]),
+        "Critères de réussite et personne responsable de la validation."
+      ]
+    },
+    improvedProposal: buildImprovedProposal(input, recommendedPrice),
+    clientReply: buildClientReply(input, recommendedPrice),
+    objectionResponses: buildObjections(input, recommendedPrice),
+    actionPlan: buildActionPlan(input, recommendedPrice),
+    finalVerdict: buildVerdict(input, minimumPrice, recommendedPrice)
+  };
+}
+
+function buildPriceAnalysis(
+  input: OpportunityInput,
+  minimumPrice: number,
+  recommendedPrice: number,
+  ambitiousPrice: number,
+  implicitHourlyRate: number | null
+) {
+  const rateText =
+    implicitHourlyRate === null
+      ? "Le taux implicite ne peut pas être calculé sans temps estimé."
+      : `Après coûts déclarés, le prix envisagé représente environ ${implicitHourlyRate} EUR par heure.`;
+
+  return [
+    `Le prix minimum prudent est estimé à ${minimumPrice} EUR à partir de tes propres coûts et de ton prix actuel.`,
+    `Le prix recommandé est ${recommendedPrice} EUR et le prix ambitieux ${ambitiousPrice} EUR.`,
+    rateText,
+    input.clientBudget
+      ? `Le budget annoncé de ${input.clientBudget} EUR sert de repère, sans être traité comme une obligation de l’atteindre.`
+      : "Aucun budget client n’a été fourni : la recommandation ne prétend pas refléter un tarif de marché."
+  ].join(" ");
+}
+
+function buildAssumptions(input: OpportunityInput) {
+  return [
+    "Aucun tarif de marché externe n’a été utilisé.",
+    `Le temps de travail retenu est de ${input.estimatedHours} heures.`,
+    input.estimatedCosts
+      ? `Les coûts déclarés sont de ${input.estimatedCosts} EUR.`
+      : "Aucun coût direct n’a été déclaré.",
+    "Les taxes, cotisations, droits d’usage et clauses juridiques restent à vérifier par l’utilisateur."
+  ];
+}
+
+function buildImprovedProposal(input: OpportunityInput, recommendedPrice: number) {
+  return [
+    `Proposition commerciale — ${input.prospectName}`,
+    "",
+    "Votre besoin",
+    input.clientNeed,
+    "",
+    "Ma recommandation",
+    `Je vous propose une mission de ${input.serviceType.toLowerCase()} conçue pour répondre à ce besoin avec un périmètre clair et une validation simple.`,
+    "",
+    "Livrables",
+    input.deliverables,
+    "",
+    "Organisation",
+    `La mission représente environ ${input.estimatedHours} heures de travail. Le calendrier de démarrage et les points de validation seront confirmés ensemble.`,
+    "",
+    "Investissement",
+    `${recommendedPrice} EUR`,
+    "",
+    "Prochaine étape",
+    "Valider le périmètre, le calendrier et le lancement de la mission."
+  ].join("\n");
+}
+
+function buildClientReply(input: OpportunityInput, recommendedPrice: number) {
+  const opening = input.lastClientMessage
+    ? "Merci pour ton message et pour les précisions."
+    : "Merci pour ton intérêt et pour le contexte partagé.";
+  const goalLine =
+    input.goal === "follow_up"
+      ? "Je me permets de revenir vers toi pour savoir si le projet est toujours d’actualité."
+      : `Sur cette base, je te propose un budget de ${recommendedPrice} EUR pour le périmètre décrit.`;
+
+  return [
+    "Bonjour,",
+    "",
+    opening,
+    goalLine,
+    "Cette proposition inclut les livrables prévus et un cadre clair pour les validations. Si le budget doit être ajusté, je peux proposer une version avec un périmètre réduit plutôt que de fragiliser le résultat.",
+    "",
+    "Est-ce que ce cadre te convient pour avancer ?",
+    "",
+    "Bien à toi,"
+  ].join("\n");
+}
+
+function buildObjections(input: OpportunityInput, recommendedPrice: number) {
+  return [
+    {
+      objection: "C’est trop cher.",
+      response: `Je comprends. Le budget de ${recommendedPrice} EUR correspond au périmètre et aux livrables prévus. Si nécessaire, je peux te proposer une version allégée en retirant certains éléments plutôt que de réduire la qualité.`
+    },
+    {
+      objection: "Un autre prestataire propose moins.",
+      response:
+        "Merci pour ta transparence. Pour comparer correctement, je te propose de vérifier le périmètre, les livrables, les délais et les allers-retours inclus. Je peux ajuster mon offre si certains éléments ne sont pas prioritaires."
+    },
+    {
+      objection: "Je dois réfléchir.",
+      response:
+        "Bien sûr. Quel point souhaites-tu valider en priorité : le périmètre, le budget ou le calendrier ? Je peux t’apporter une réponse précise pour faciliter la décision."
+    },
+    {
+      objection: "Peux-tu faire un geste ?",
+      response:
+        input.goal === "sign_fast"
+          ? "Je peux étudier un périmètre plus resserré ou un calendrier différent. Je préfère ajuster ce qui est inclus plutôt que promettre le même résultat avec moins de moyens."
+          : "Je peux ajuster le périmètre ou les modalités, mais je souhaite préserver le niveau de qualité prévu. Regardons ensemble les livrables réellement prioritaires."
+    }
+  ];
+}
+
+function buildActionPlan(input: OpportunityInput, recommendedPrice: number) {
+  return [
+    "Remplace ta proposition actuelle par une structure besoin, solution, livrables, calendrier, investissement et prochaine étape.",
+    "Ajoute les limites de périmètre, les validations incluses et ce qui déclenche un devis complémentaire.",
+    `Utilise ${recommendedPrice} EUR comme prix de référence et prépare une version allégée plutôt qu’une remise sans contrepartie.`,
+    "Envoie la réponse client avec une question de décision simple et datée.",
+    input.goal === "follow_up"
+      ? "Relance maintenant, puis classe l’opportunité si le prospect ne répond pas après une dernière relance."
+      : "Programme une relance courte sous 3 à 5 jours si le prospect ne répond pas."
+  ];
+}
+
+function buildVerdict(
+  input: OpportunityInput,
+  minimumPrice: number,
+  recommendedPrice: number
+) {
+  if (input.proposedPrice < minimumPrice) {
+    return {
+      status: "raise_price" as const,
+      headline: "Remonte le prix ou réduis le périmètre",
+      summary:
+        "Le prix envisagé protège insuffisamment la mission au regard des coûts et du travail estimé.",
+      nextMove: `Présente ${recommendedPrice} EUR comme prix recommandé, avec une option plus légère si le budget bloque.`
+    };
+  }
+
+  if (!input.currentProposal || input.currentProposal.length < 120) {
+    return {
+      status: "clarify" as const,
+      headline: "Structure la proposition avant de l’envoyer",
+      summary:
+        "Le prix est exploitable, mais la proposition doit mieux relier le besoin, les livrables et la valeur.",
+      nextMove: "Copie la proposition améliorée, vérifie le périmètre puis envoie-la avec une prochaine étape."
+    };
+  }
+
+  if (input.goal === "follow_up") {
+    return {
+      status: "follow_up" as const,
+      headline: "Relance avec une question simple",
+      summary:
+        "L’opportunité a besoin d’un prochain pas clair plutôt que d’une nouvelle présentation complète.",
+      nextMove: "Envoie la réponse proposée et demande si le projet est toujours prioritaire."
+    };
+  }
+
+  return {
+    status: input.goal === "negotiate" ? ("negotiate" as const) : ("send" as const),
+    headline:
+      input.goal === "negotiate" ? "Négocie le périmètre, pas seulement le prix" : "La proposition peut partir",
+    summary:
+      "Le prix et le périmètre sont suffisamment cohérents pour avancer avec une formulation plus convaincante.",
+    nextMove: "Envoie la proposition améliorée et demande une validation du périmètre et du calendrier."
+  };
 }
 
 function buildOpenAIErrorDiagnostics(
@@ -235,470 +493,29 @@ function sanitizeOpenAIErrorMessage(value: unknown, apiKey: string) {
     .slice(0, 1_000);
 }
 
-function generateHeuristicReport(input: AnalysisInput): AnalysisReport {
-  const competitorPrices = extractCompetitorPrices(input.competitors);
-  const priceRange = estimateCompetitiveRange(input.currentPrice, competitorPrices);
-  const fastSalePrice = roundPrice(priceRange.min + (priceRange.max - priceRange.min) * 0.22);
-  const marginPrice = roundPrice(priceRange.min + (priceRange.max - priceRange.min) * 0.82);
-  const priceStatus = getPriceStatus(input.currentPrice, priceRange.min, priceRange.max);
-  const infoSignals = getInfoSignals(input);
-  const globalScore = scoreAnalysis(input, priceStatus, infoSignals, competitorPrices.length);
-  const improvedTitle = buildOptimizedTitle(input);
-  const optimizedDescription = buildOptimizedDescription(input, infoSignals);
-
-  return {
-    globalScore,
-    price: {
-      currentPrice: roundPrice(input.currentPrice),
-      competitiveRange: {
-        min: priceRange.min,
-        max: priceRange.max,
-        rationale: priceRange.rationale
-      },
-      fastSalePrice,
-      marginPrice,
-      analysis: buildPriceAnalysis(input, priceRange.min, priceRange.max, fastSalePrice, marginPrice)
-    },
-    optimizedTitle: improvedTitle,
-    optimizedDescription,
-    weaknesses: buildWeaknesses(input, infoSignals, competitorPrices.length),
-    competitorAnalysis: {
-      summary: buildCompetitorSummary(input.competitors, competitorPrices, priceRange),
-      priceSignals: buildPriceSignals(competitorPrices, input.currentPrice),
-      positioningGaps: buildPositioningGaps(input, infoSignals),
-      userProvidedSignals: buildUserProvidedSignals(input.competitors)
-    },
-    photoAdvice: {
-      wornPhoto: "Ajoute une photo portée ou sur cintre, cadrée de face, pour montrer le tombé réel. C'est souvent ce qui déclenche le favori.",
-      labelPhoto: "Montre l'étiquette marque, taille et composition. Si la marque est recherchée, c'est une preuve de valeur.",
-      flawsPhoto: "Photographie chaque défaut en gros plan. Un défaut montré rassure plus qu'un défaut découvert après achat.",
-      materialPhoto: "Ajoute un gros plan matière avec lumière naturelle. La texture justifie mieux le prix, surtout laine, cuir, denim ou cachemire.",
-      fitPhoto: "Montre la coupe de face et de dos, vêtement bien posé ou porté. L'acheteur doit comprendre ample, droit, cintré, oversize ou court."
-    },
-    actionPlan: buildActionPlan(input, priceStatus, fastSalePrice, marginPrice),
-    finalVerdict: {
-      keepPrice: {
-        recommended: priceStatus === "aligned" || priceStatus === "low",
-        reason:
-          priceStatus === "high"
-            ? "Ne garde ce prix que si tu refais les photos et ajoutes mesures, matière et état détaillé."
-            : "Le prix peut rester en place si tu renforces le titre et la preuve visuelle."
-      },
-      lowerPrice: {
-        recommended: priceStatus === "high",
-        reason:
-          priceStatus === "high"
-            ? `Baisse vers ${fastSalePrice} EUR pour vendre plus vite et revenir dans la zone concurrentielle.`
-            : "Pas prioritaire. Travaille d'abord le titre, les photos et la description."
-      },
-      improveTitle: {
-        recommended: true,
-        reason: "Le titre doit commencer par les mots-clés recherchés : marque, type, matière, coupe, taille, style."
-      },
-      retakePhotos: {
-        recommended: input.photoSummary.length < 3,
-        reason:
-          input.photoSummary.length < 3
-            ? "Refais au moins une photo portée, une étiquette, une matière et un défaut éventuel."
-            : "Les photos existent, mais vérifie qu'elles couvrent porté, étiquette, matière, coupe et défauts."
-      },
-      addMeasurements: {
-        recommended: !infoSignals.hasMeasurements,
-        reason: infoSignals.hasMeasurements
-          ? "Les mesures sont déjà un bon signal, garde-les visibles dans la description."
-          : "Ajoute largeur épaules, aisselle à aisselle, longueur et manches pour réduire les questions."
-      },
-      summary: buildVerdictSummary(priceStatus, fastSalePrice)
-    }
-  };
-}
-
-function extractCompetitorPrices(competitors: CompetitorInput[]) {
-  const prices = competitors.flatMap((competitor) => {
-    const explicitPrice = parsePrice(competitor.price);
-    const currencyPrices = Array.from(
-      competitor.notes.matchAll(
-        /(?:€|eur)\s*(\d+(?:[,.]\d{1,2})?)|(\d+(?:[,.]\d{1,2})?)\s*(?:€|eur)/gi
-      )
-    )
-      .map((match) => parsePrice(match[1] ?? match[2]))
-      .filter((price) => Number.isFinite(price) && price >= 3 && price <= 2000);
-
-    return [explicitPrice, ...currencyPrices].filter(
-      (price) => Number.isFinite(price) && price >= 3 && price <= 2000
-    );
-  });
-
-  return Array.from(new Set(prices.map((price) => roundPrice(price))));
-}
-
-function parsePrice(value?: string) {
-  if (!value) {
-    return Number.NaN;
-  }
-
-  return Number.parseFloat(value.replace(",", "."));
-}
-
-function formatOptionalNumber(value?: number) {
-  return Number.isFinite(value) ? String(value) : "non fourni";
-}
-
 function formatOptionalMoney(value?: number) {
   return Number.isFinite(value) ? `${value} EUR` : "non fourni";
 }
 
-function estimateCompetitiveRange(currentPrice: number, competitorPrices: number[]) {
-  if (competitorPrices.length === 0) {
-    return {
-      min: roundPrice(currentPrice * 0.82),
-      max: roundPrice(currentPrice * 1.14),
-      rationale:
-        "Aucun prix concurrent exploitable n'a été fourni. La fourchette part du prix actuel avec une marge prudente pour tester la demande."
-    };
-  }
-
-  const sorted = [...competitorPrices].sort((a, b) => a - b);
-  const min = sorted[0];
-  const max = sorted[sorted.length - 1];
-
-  if (sorted.length === 1) {
-    return {
-      min: roundPrice(min * 0.9),
-      max: roundPrice(min * 1.12),
-      rationale:
-        "Un seul prix concurrent chiffré est exploitable. La fourchette reste volontairement serrée autour de ce repère."
-    };
-  }
-
-  return {
-    min: roundPrice(min),
-    max: roundPrice(max),
-    rationale: `Fourchette basée sur ${sorted.length} prix concurrents fournis par l'utilisateur.`
+function formatGoal(goal: OpportunityGoal) {
+  const labels: Record<OpportunityGoal, string> = {
+    sign_fast: "signer rapidement",
+    protect_margin: "protéger la marge",
+    negotiate: "négocier",
+    follow_up: "relancer le prospect"
   };
+
+  return labels[goal];
 }
 
-function getPriceStatus(currentPrice: number, min: number, max: number) {
-  if (currentPrice > max) {
-    return "high" as const;
-  }
-
-  if (currentPrice < min) {
-    return "low" as const;
-  }
-
-  return "aligned" as const;
-}
-
-function getInfoSignals(input: AnalysisInput) {
-  const text = [
-    input.itemName,
-    input.itemType,
-    input.brand,
-    input.sizeLabel,
-    input.itemCondition,
-    input.category,
-    input.currentDescription
-  ]
-    .join(" ")
-    .toLowerCase();
-  const hasExplicitMissingMeasurements = /\b(pas de mesures|sans mesures|mesures manquantes|mesures absentes)\b/.test(text);
-  const hasMeasurementSignal = /\b(cm|mesure|mesures|aisselle|epaules|épaules|longueur|manches|taille\s+\d)\b/.test(text);
-
-  return {
-    hasBrandSignal: /\b(nike|adidas|ralph|levi|levis|carhartt|lacoste|patagonia|burberry|zara|mango|uniqlo|cachemire|cuir|laine)\b/.test(text),
-    hasMeasurements: hasMeasurementSignal && !hasExplicitMissingMeasurements,
-    hasCondition: /\b(neuf|tres bon|très bon|bon état|etat|état|defaut|défaut|tache|usure)\b/.test(text),
-    hasMaterial: /\b(coton|laine|cuir|denim|jean|cachemire|soie|lin|polyester|viscose|matiere|matière)\b/.test(text),
-    hasFit: /\b(oversize|coupe|droit|droite|cintré|cintree|regular|slim|large|ample|court|long)\b/.test(text)
-  };
-}
-
-function scoreAnalysis(
-  input: AnalysisInput,
-  priceStatus: "high" | "low" | "aligned",
-  infoSignals: ReturnType<typeof getInfoSignals>,
-  competitorCount: number
-) {
-  let score = 5.8;
-
-  if (priceStatus === "aligned") score += 0.9;
-  if (priceStatus === "low") score += 0.5;
-  if (priceStatus === "high") score -= 0.7;
-  if (competitorCount > 0) score += 0.5;
-  if (input.itemType) score += 0.25;
-  if (input.brand) score += 0.35;
-  if (input.sizeLabel) score += 0.25;
-  if (input.itemCondition) score += 0.25;
-  if (Number.isFinite(input.purchasePrice)) score += 0.2;
-  if (input.currentDescription.length > 120) score += 0.4;
-  if (infoSignals.hasMeasurements) score += 0.5;
-  if (!infoSignals.hasMeasurements) score -= 0.5;
-  if (infoSignals.hasCondition) score += 0.2;
-  if (infoSignals.hasMaterial) score += 0.3;
-  if (infoSignals.hasFit) score += 0.2;
-  if (input.photoSummary.length === 0) score -= 0.7;
-  if (input.photoSummary.length > 0) score += 0.4;
-  if (input.photoSummary.length >= 4) score += 0.3;
-
-  return clampScore(score);
-}
-
-function buildPriceAnalysis(
-  input: AnalysisInput,
-  min: number,
-  max: number,
-  fastSalePrice: number,
-  marginPrice: number
-) {
-  const currentPrice = input.currentPrice;
-  const marginText = Number.isFinite(input.purchasePrice)
-    ? ` Avec un prix d'achat de ${input.purchasePrice} EUR, surveille surtout la marge nette après frais et négociation.`
-    : " Ajoute le prix d'achat pour calculer une marge plus fiable.";
-  const goalText =
-    input.saleGoal === "margin"
-      ? "Comme ton objectif est la marge, ne baisse pas trop vite : commence par améliorer photos, titre et preuve d'état."
-      : "Comme ton objectif est la vente rapide, privilégie le prix qui crée des favoris et des messages dans les 48 premières heures.";
-
-  if (currentPrice > max) {
-    return `Ton prix actuel (${roundPrice(currentPrice)} EUR) est au-dessus de la zone estimée ${min}-${max} EUR. Pour vendre vite, vise ${fastSalePrice} EUR. Pour garder plus de marge, teste ${marginPrice} EUR seulement avec meilleures photos, mesures et description plus précise. ${goalText}${marginText}`;
-  }
-
-  if (currentPrice < min) {
-    return `Ton prix actuel (${roundPrice(currentPrice)} EUR) est sous la zone estimée ${min}-${max} EUR. Tu peux vendre vite, mais tu laisses probablement de la marge. Teste ${marginPrice} EUR si l'article reçoit vite des favoris. ${goalText}${marginText}`;
-  }
-
-  return `Ton prix actuel (${roundPrice(currentPrice)} EUR) est dans la zone estimée ${min}-${max} EUR. Pour vendre vite, place-toi à ${fastSalePrice} EUR. Pour maximiser la marge, teste ${marginPrice} EUR avec un titre plus fort et des photos plus rassurantes. ${goalText}${marginText}`;
-}
-
-function buildOptimizedTitle(input: AnalysisInput) {
-  const text = `${input.itemName} ${input.itemType} ${input.brand} ${input.sizeLabel} ${input.category} ${input.currentDescription}`.toLowerCase();
-  const size = extractSize(text);
-  const fit = extractFit(text);
-  const keywords = [
-    [input.brand, input.itemType || input.itemName].filter(Boolean).join(" "),
-    size || (input.sizeLabel ? `taille ${input.sizeLabel.toUpperCase()}` : ""),
-    fit,
-    text.includes("vintage") ? "" : "vintage",
-    input.itemCondition || "bon état",
-    input.category.replace("Vinted /", "").trim()
-  ].filter(Boolean);
-
-  return Array.from(new Set(keywords))
-    .join(" - ")
-    .replace(/\s+/g, " ")
-    .slice(0, 110);
-}
-
-function extractSize(text: string) {
-  const match = text.match(/\btaille\s+(xxs|xs|s|m|l|xl|xxl|\d{2,3})\b/i);
-  if (!match?.[1]) {
-    return "";
-  }
-
-  return `taille ${match[1].toUpperCase()}`;
-}
-
-function extractFit(text: string) {
-  const fit = ["oversize", "droite", "droit", "slim", "ample", "cintrée", "cintree", "courte", "court"].find(
-    (item) => text.includes(item)
-  );
-
-  if (!fit) {
-    return "";
-  }
-
-  return `coupe ${fit === "droit" ? "droite" : fit}`;
-}
-
-function buildOptimizedDescription(input: AnalysisInput, infoSignals: ReturnType<typeof getInfoSignals>) {
-  const condition = infoSignals.hasCondition
-    ? "État conforme aux informations indiquées dans l'annonce."
-    : "Bon état général à vérifier sur les photos, défauts éventuels signalés en détail.";
-  const material = infoSignals.hasMaterial
-    ? "Matière visible dans l'annonce et à confirmer avec photo d'étiquette."
-    : "Matière à confirmer sur l'étiquette, photo recommandée pour rassurer l'acheteur.";
-  const fit = infoSignals.hasFit
-    ? "Coupe indiquée dans l'annonce."
-    : "Coupe à préciser : droite, ample, oversize, cintrée ou courte selon le rendu réel.";
-  const measurements = infoSignals.hasMeasurements
-    ? "Mesures disponibles dans l'annonce."
-    : "Mesures conseillées : aisselle à aisselle, longueur totale, épaules et manches.";
-  const itemLine = [input.brand, input.itemType || input.itemName, input.sizeLabel]
-    .filter(Boolean)
-    .join(" ");
-
-  return [
-    `À vendre : ${itemLine || input.itemName}.`,
-    input.itemCondition ? `État : ${input.itemCondition}.` : "",
-    `${condition}`,
-    `${material}`,
-    `${fit}`,
-    `${measurements}`,
-    "Envoi rapide et soigné. N'hésite pas à poser une question avant achat si tu veux une mesure ou une photo supplémentaire."
-  ].filter(Boolean).join("\n");
-}
-
-function buildWeaknesses(
-  input: AnalysisInput,
-  infoSignals: ReturnType<typeof getInfoSignals>,
-  competitorCount: number
-) {
-  const weaknesses = [];
-
-  if (!infoSignals.hasMeasurements) {
-    weaknesses.push("Mesures absentes ou peu visibles : c'est un frein direct pour les vêtements.");
-  }
-
-  if (!input.brand) {
-    weaknesses.push("Marque non renseignée : si elle existe, elle doit être visible dans le titre et l'étiquette.");
-  }
-
-  if (!input.sizeLabel) {
-    weaknesses.push("Taille non renseignée : c'est une information de décision pour Vinted.");
-  }
-
-  if (!input.itemCondition) {
-    weaknesses.push("État trop vague : précise neuf, très bon état, bon état, défauts ou usure.");
-  }
-
-  if (!infoSignals.hasMaterial) {
-    weaknesses.push("Matière pas assez prouvée : ajoute composition et gros plan textile.");
-  }
-
-  if (!infoSignals.hasFit) {
-    weaknesses.push("Coupe trop vague : précise oversize, droit, slim, court, long ou ample.");
-  }
-
-  if (input.photoSummary.length === 0) {
-    weaknesses.push("Aucune photo/capture fournie au rapport : impossible de valider lumière, défauts et rendu porté.");
-  }
-
-  if (competitorCount === 0) {
-    weaknesses.push("Pas assez de données concurrentes chiffrées : colle au moins 3 annonces proches avec prix et état.");
-  }
-
-  if (input.currentDescription.length < 100) {
-    weaknesses.push("Description trop courte : elle ne répond pas encore aux objections de l'acheteur.");
-  }
-
-  if (input.observedViews && input.observedViews > 80 && (!input.observedFavorites || input.observedFavorites < 3)) {
-    weaknesses.push("Beaucoup de vues mais peu de favoris : le prix, la première photo ou le titre ne déclenchent pas assez d'intérêt.");
-  }
-
-  return weaknesses.length
-    ? weaknesses
-    : ["L'annonce est correcte ; le gain se joue maintenant sur l'ordre des mots-clés et la qualité des photos."];
-}
-
-function buildCompetitorSummary(
-  competitors: CompetitorInput[],
-  prices: number[],
-  priceRange: ReturnType<typeof estimateCompetitiveRange>
-) {
-  if (competitors.length === 0) {
-    return "Aucun concurrent fourni. Le rapport reste exploitable, mais ajoute 3 à 5 annonces similaires pour fiabiliser le prix.";
-  }
-
-  if (prices.length === 0) {
-    return "Des concurrents ont été fournis, mais peu de prix sont exploitables. Ajoute le prix, l'état et les favoris si possible.";
-  }
-
-  return `Les concurrents fournis placent le marché estimé entre ${priceRange.min} et ${priceRange.max} EUR. Ton annonce doit être meilleure sur titre, photos et preuves d'état pour justifier le haut de fourchette.`;
-}
-
-function buildPriceSignals(prices: number[], currentPrice: number) {
-  if (prices.length === 0) {
-    return [
-      "Aucun prix concurrent clair. Colle des lignes du type : titre - prix - état - favoris.",
-      `Ton prix actuel (${roundPrice(currentPrice)} EUR) sert donc de point de départ, pas de vérité marché.`
-    ];
-  }
-
-  const average = prices.reduce((sum, price) => sum + price, 0) / prices.length;
-
-  return [
-    `Prix moyen des concurrents fournis : ${roundPrice(average)} EUR.`,
-    `Prix le plus bas fourni : ${roundPrice(Math.min(...prices))} EUR.`,
-    `Prix le plus haut fourni : ${roundPrice(Math.max(...prices))} EUR.`
-  ];
-}
-
-function buildPositioningGaps(input: AnalysisInput, infoSignals: ReturnType<typeof getInfoSignals>) {
-  return [
-    infoSignals.hasBrandSignal
-      ? "La marque ou matière forte est présente : mets-la au tout début du titre."
-      : "Marque ou matière forte peu évidente : ajoute l'information si elle existe.",
-    input.photoSummary.length >= 4
-      ? "Tu as assez de photos/captures ; vérifie maintenant qu'elles répondent aux objections."
-      : "La preuve visuelle est insuffisante : ajoute porté, étiquette, matière, défauts et coupe.",
-    infoSignals.hasMeasurements
-      ? "Les mesures aident déjà le passage à l'achat."
-      : "Sans mesures, l'acheteur hésite ou envoie une question au lieu d'acheter.",
-    input.observedFavorites
-      ? `${input.observedFavorites} favoris observés : utilise ce signal pour tester une marge plus haute ou une baisse limitée.`
-      : "Ajoute le nombre de favoris si disponible pour mieux juger l'attractivité."
-  ];
-}
-
-function buildUserProvidedSignals(competitors: CompetitorInput[]) {
-  if (competitors.length === 0) {
-    return ["Aucun signal concurrent fourni."];
-  }
-
-  return competitors.map((competitor) => competitor.notes).slice(0, 5);
-}
-
-function buildActionPlan(
-  input: AnalysisInput,
-  priceStatus: "high" | "low" | "aligned",
-  fastSalePrice: number,
-  marginPrice: number
-) {
-  const priceStep =
-    priceStatus === "high"
-      ? `Baisse le prix à ${fastSalePrice} EUR pendant 7 jours pour créer de la traction.`
-      : priceStatus === "low"
-        ? `Teste ${marginPrice} EUR pendant 48 heures avant de descendre, car ton prix est déjà attractif.`
-        : input.saleGoal === "margin"
-          ? `Teste ${marginPrice} EUR si tu améliores d'abord photos, titre et preuves d'état.`
-          : `Garde le prix ou passe à ${fastSalePrice} EUR si tu veux accélérer la vente.`;
-
-  return [
-    "Réécris le titre avec marque, type d'article, taille, matière, coupe et style dans cet ordre.",
-    "Remplace la description par la version optimisée, puis ajoute les mesures à plat.",
-    "Ajoute ou refais les photos clés : porté, étiquette, défauts, matière, coupe.",
-    priceStep,
-    input.competitors.length
-      ? "Recompare dans 7 jours avec les concurrents fournis : favoris, messages, vues et prix."
-      : "Ajoute 3 concurrents proches avec prix et état, puis relance l'analyse pour fiabiliser la fourchette."
-  ];
-}
-
-function buildVerdictSummary(priceStatus: "high" | "low" | "aligned", fastSalePrice: number) {
-  if (priceStatus === "high") {
-    return `Verdict : baisse le prix vers ${fastSalePrice} EUR ou améliore fortement titre, photos et mesures avant de garder le prix actuel.`;
-  }
-
-  if (priceStatus === "low") {
-    return "Verdict : le prix peut vendre vite. Optimise l'annonce avant de remonter légèrement pour récupérer de la marge.";
-  }
-
-  return "Verdict : le prix est défendable. Le plus gros levier est d'améliorer titre, photos et mesures.";
-}
-
-function roundPrice(price: number) {
-  if (!Number.isFinite(price)) {
+function roundMoney(value: number) {
+  if (!Number.isFinite(value)) {
     return 0;
   }
 
-  return Math.max(0, Math.round(price));
+  return Math.max(0, Math.round(value));
 }
 
 function clampScore(score: number) {
-  if (!Number.isFinite(score)) {
-    return 7;
-  }
-
   return Math.max(0, Math.min(10, Number(score.toFixed(1))));
 }

@@ -2,14 +2,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeEuro,
-  Camera,
+  BriefcaseBusiness,
   ClipboardCheck,
   FileText,
   History,
   LockKeyhole,
-  PlusCircle,
-  SearchCheck,
+  MessageSquareText,
   Sparkles,
+  Target,
   UserPlus
 } from "lucide-react";
 
@@ -18,54 +18,54 @@ const steps = [
     icon: UserPlus,
     number: "01",
     title: "Crée ton compte",
-    text: "Inscris-toi gratuitement. Tu arrives directement sur le formulaire de nouvelle analyse."
+    text: "Inscris-toi gratuitement et ouvre directement une nouvelle opportunité."
   },
   {
-    icon: PlusCircle,
+    icon: BriefcaseBusiness,
     number: "02",
-    title: "Renseigne ton article",
-    text: "Ajoute le type, la marque, la taille, l’état, ton prix, ta description et ton objectif de vente."
+    title: "Décris la mission",
+    text: "Ajoute le besoin, les livrables, le temps estimé, tes coûts et le prix envisagé."
   },
   {
-    icon: SearchCheck,
+    icon: MessageSquareText,
     number: "03",
-    title: "Ajoute tes observations",
-    text: "Colle les prix, titres, descriptions ou statistiques concurrentes que tu as relevés toi-même."
+    title: "Ajoute le contexte client",
+    text: "Colle ta proposition actuelle et le dernier message reçu, sans connecter ta messagerie."
   },
   {
     icon: Sparkles,
     number: "04",
     title: "Génère ton rapport",
-    text: "ResellRadar produit un score, une stratégie prix, une annonce optimisée et cinq actions prioritaires."
+    text: "OffrePilot analyse le prix et le périmètre, puis rédige la proposition et la réponse."
   },
   {
     icon: History,
     number: "05",
-    title: "Copie, publie et retrouve",
-    text: "Copie le titre ou la description, puis retrouve le rapport dans ton historique quand tu en as besoin."
+    title: "Copie et retrouve",
+    text: "Utilise les textes utiles et rouvre le rapport depuis ton historique quand le prospect répond."
   }
 ];
 
 const inputs = [
   {
     icon: FileText,
-    title: "Informations article",
-    text: "Type, marque, taille, état, description et mesures."
+    title: "Besoin et livrables",
+    text: "Le résultat attendu, ce qui est inclus et les limites de la mission."
   },
   {
     icon: BadgeEuro,
-    title: "Repères de prix",
-    text: "Prix actuel, prix d’achat et prix concurrents observés."
-  },
-  {
-    icon: Camera,
-    title: "Photos et captures",
-    text: "Images de l’article ou captures ajoutées volontairement."
+    title: "Temps, coûts et budget",
+    text: "Tes propres chiffres servent de base à la recommandation."
   },
   {
     icon: ClipboardCheck,
-    title: "Objectif vendeur",
-    text: "Vendre rapidement ou chercher une meilleure marge."
+    title: "Proposition actuelle",
+    text: "Un brouillon suffit : l’outil repère ce qui manque et le restructure."
+  },
+  {
+    icon: Target,
+    title: "Objectif commercial",
+    text: "Signer, protéger la marge, négocier ou relancer."
   }
 ];
 
@@ -76,17 +76,17 @@ export default function HowItWorksPage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase text-amber">Comment ça marche</p>
           <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight tracking-normal sm:text-6xl">
-            De tes informations à une annonce prête à publier.
+            De la demande client à une proposition prête à défendre.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-white/72">
-            ResellRadar ne cherche rien à ta place sur une marketplace. Tu fournis les éléments
-            utiles, l’IA les transforme en décisions commerciales claires.
+            Tu fournis le contexte commercial. OffrePilot transforme ces informations en prix,
+            cadrage, proposition, réponses aux objections et prochaine étape.
           </p>
           <Link
-            href="/signup?next=/dashboard/new-analysis"
+            href="/signup?next=/dashboard/new-opportunity"
             className="mt-8 inline-flex items-center gap-2 rounded-lg bg-amber px-5 py-3 text-sm font-bold text-ink transition hover:bg-mint"
           >
-            Lancer ma première analyse
+            Analyser ma première opportunité
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -96,7 +96,7 @@ export default function HowItWorksPage() {
         <div className="max-w-3xl">
           <p className="text-sm font-semibold uppercase text-coral">Le parcours</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-normal text-ink sm:text-4xl">
-            Cinq étapes, du compte au rapport sauvegardé.
+            Cinq étapes, de la mission au rapport sauvegardé.
           </h2>
         </div>
         <div className="mt-10 divide-y divide-line border-y border-line">
@@ -123,11 +123,11 @@ export default function HowItWorksPage() {
           <div>
             <p className="text-sm font-semibold uppercase text-moss">Ce que tu fournis</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-normal text-ink">
-              Plus tes informations sont précises, plus le rapport devient utile.
+              Plus le périmètre est précis, plus la recommandation devient défendable.
             </h2>
             <p className="mt-4 text-sm leading-7 text-ink/66">
-              Tu peux néanmoins commencer avec peu d’éléments. Le rapport signalera les hypothèses
-              et les informations à ajouter pour améliorer la fiabilité.
+              Tu peux néanmoins commencer avec un brouillon. Le rapport indique son niveau de
+              confiance, les hypothèses utilisées et les informations à demander au prospect.
             </p>
           </div>
           <div className="grid gap-6 sm:grid-cols-2">
@@ -148,10 +148,10 @@ export default function HowItWorksPage() {
             <LockKeyhole className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-2xl font-semibold">Tes données restent sous ton contrôle.</h2>
+            <h2 className="text-2xl font-semibold">Tu gardes le contrôle de la décision.</h2>
             <p className="mt-2 text-sm leading-6 text-white/68">
-              Aucun scraping automatique, aucune connexion à ton compte marketplace et aucune
-              publication à ta place.
+              Aucun envoi automatique, aucune connexion à ta messagerie et aucune promesse de tarif
+              de marché. Tu relis et tu décides avant d’envoyer.
             </p>
           </div>
           <Link

@@ -14,7 +14,7 @@ const questions = [
   },
   {
     title: "Le paiement Pro est-il déjà actif ?",
-    text: "Non. Cette première version prépare l’offre et le parcours. Aucun paiement ne peut encore être effectué."
+    text: "Non. OffrePilot est encore en bêta et aucun paiement ne peut être effectué pour le moment."
   }
 ];
 
@@ -25,11 +25,11 @@ export default function PricingPage() {
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase text-coral">Tarifs</p>
           <h1 className="mt-3 max-w-4xl text-4xl font-semibold tracking-normal text-ink sm:text-6xl">
-            Un quota adapté à ton rythme de vente, remis à zéro chaque mois.
+            Un quota adapté au nombre d’opportunités que tu traites.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-ink/68">
-            Commence avec 3 analyses mensuelles gratuites. Le plan Pro à 12,90 EUR par mois est
-            prévu pour les vendeurs qui publient régulièrement.
+            Commence avec 3 analyses mensuelles gratuites. Le plan Pro à 19 EUR par mois est prévu
+            pour les indépendants qui envoient régulièrement des propositions.
           </p>
           <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-ink/66">
             <span className="flex items-center gap-2">
@@ -66,15 +66,13 @@ export default function PricingPage() {
                     {plan.description}
                   </p>
                 </div>
-                {plan.highlighted ? (
-                  <span className="rounded-lg bg-amber px-2 py-1 text-xs font-bold text-ink">
-                    Bientôt disponible
-                  </span>
-                ) : (
-                  <span className="rounded-lg bg-mint px-2 py-1 text-xs font-bold text-moss">
-                    Disponible
-                  </span>
-                )}
+                <span
+                  className={`rounded-lg px-2 py-1 text-xs font-bold ${
+                    plan.highlighted ? "bg-amber text-ink" : "bg-mint text-moss"
+                  }`}
+                >
+                  {plan.highlighted ? "Bientôt disponible" : "Disponible"}
+                </span>
               </div>
 
               <div className="mt-7 flex items-end gap-2">
@@ -87,9 +85,6 @@ export default function PricingPage() {
                   {plan.cadence}
                 </p>
               </div>
-              {plan.highlighted ? (
-                <p className="mt-2 text-xs font-semibold text-amber">Prix de lancement prévu</p>
-              ) : null}
 
               <div className="mt-7 space-y-3">
                 {plan.features.map((feature) => (
@@ -116,10 +111,10 @@ export default function PricingPage() {
         </div>
 
         <div className="mt-8 rounded-lg border border-amber/50 bg-amber/15 p-5">
-          <p className="font-semibold text-ink">Première version commerciale en préparation</p>
+          <p className="font-semibold text-ink">Offre Pro en préparation</p>
           <p className="mt-2 max-w-4xl text-sm leading-6 text-ink/66">
-            Le plan Gratuit est utilisable dès maintenant. Le bouton Pro est volontairement
-            désactivé tant que le paiement et la facturation ne sont pas intégrés.
+            Le plan Gratuit est utilisable dès maintenant. Le bouton Pro reste désactivé tant que le
+            paiement et la facturation ne sont pas intégrés.
           </p>
         </div>
       </section>
@@ -128,7 +123,7 @@ export default function PricingPage() {
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase text-moss">Questions fréquentes</p>
-            <h2 className="mt-3 text-3xl font-semibold text-ink">Une offre simple et transparente.</h2>
+            <h2 className="mt-3 text-3xl font-semibold text-ink">Une offre simple pendant la bêta.</h2>
           </div>
           <div className="mt-8 grid gap-8 md:grid-cols-3">
             {questions.map((question) => (
@@ -143,7 +138,9 @@ export default function PricingPage() {
 
       <section className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center lg:px-8">
         <div>
-          <h2 className="text-3xl font-semibold text-ink">Commence par ton premier article.</h2>
+          <h2 className="text-3xl font-semibold text-ink">
+            Commence par ta prochaine demande client.
+          </h2>
           <p className="mt-3 text-sm leading-6 text-ink/62">
             Crée ton compte gratuit, génère ton rapport et retrouve-le dans ton historique.
           </p>
@@ -151,12 +148,12 @@ export default function PricingPage() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link
             href="/comment-ca-marche"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:border-moss"
+            className="inline-flex items-center justify-center rounded-lg border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:border-moss"
           >
             Comment ça marche
           </Link>
           <Link
-            href="/signup?next=/dashboard/new-analysis"
+            href="/signup?next=/dashboard/new-opportunity"
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss"
           >
             Créer mon compte

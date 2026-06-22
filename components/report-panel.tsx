@@ -4,26 +4,29 @@ import { useState, type ComponentType, type SVGProps } from "react";
 import Link from "next/link";
 import {
   BadgeEuro,
-  Camera,
   Check,
-  CheckCircle2,
-  CircleX,
-  ClipboardList,
+  CircleAlert,
+  ClipboardCheck,
   Copy,
-  CopyCheck,
+  FileCheck2,
   Gauge,
   Lightbulb,
   ListChecks,
+  MessageSquareReply,
   MessageSquareText,
-  Ruler,
-  SearchCheck,
-  Shirt,
+  Scale,
+  ShieldAlert,
   Sparkles,
-  Tag,
-  TriangleAlert
+  Target,
+  TrendingUp
 } from "lucide-react";
-import { coerceAnalysisReport } from "@/lib/report-utils";
-import type { AnalysisReport, FinalVerdict, StoredAnalysis, VerdictDecision } from "@/lib/types";
+import { coerceOfferAnalysisReport } from "@/lib/report-utils";
+import type {
+  ObjectionResponse,
+  OfferAnalysisReport,
+  OpportunityFinalVerdict,
+  StoredAnalysis
+} from "@/lib/types";
 
 type ReportPanelProps = {
   analysis: StoredAnalysis;
@@ -31,21 +34,22 @@ type ReportPanelProps = {
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
-const verdictLabels: Array<[keyof Omit<FinalVerdict, "summary">, string]> = [
-  ["keepPrice", "Garder le prix"],
-  ["lowerPrice", "Baisser le prix"],
-  ["improveTitle", "Améliorer le titre"],
-  ["retakePhotos", "Refaire les photos"],
-  ["addMeasurements", "Ajouter mesures"]
-];
+const verdictLabels: Record<OpportunityFinalVerdict["status"], string> = {
+  send: "Envoyer la proposition",
+  raise_price: "Revoir le prix à la hausse",
+  reduce_scope: "Réduire le périmètre",
+  clarify: "Clarifier avant envoi",
+  negotiate: "Négocier le périmètre",
+  follow_up: "Relancer le prospect"
+};
 
 export function ReportPanel({ analysis }: ReportPanelProps) {
-  const report = coerceAnalysisReport(analysis.report, {
-    currentPrice: analysis.currentPrice,
-    itemName: analysis.itemName,
-    category: analysis.category
+  const report = coerceOfferAnalysisReport(analysis.report, {
+    proposedPrice: analysis.proposedPrice,
+    prospectName: analysis.prospectName
   });
   const fullReport = formatFullReport(analysis, report);
+  const isLegacy = analysis.reportVersion === "resell_v1";
 
   return (
     <article className="space-y-4" data-testid="report-panel">
@@ -55,15 +59,17 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-normal text-amber">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Rapport vendeur
+                Rapport commercial
               </span>
               <span className="rounded-lg bg-mint px-3 py-1.5 text-xs font-bold uppercase tracking-normal text-moss">
-                Prêt pour Vinted
+                {isLegacy ? "Ancien format conservé" : "Prêt à utiliser"}
               </span>
             </div>
-            <p className="mt-4 text-sm font-semibold text-white/62">{analysis.category}</p>
+            <p className="mt-4 text-sm font-semibold text-white/62">
+              {analysis.serviceType ?? "Opportunité commerciale"}
+            </p>
             <h3 className="mt-1 text-2xl font-semibold leading-tight sm:text-3xl">
-              {analysis.itemName}
+              {analysis.prospectName}
             </h3>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-white/74">
               {report.finalVerdict.summary}
@@ -74,20 +80,20 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
             <div className="grid h-24 w-24 place-items-center rounded-lg bg-white text-ink">
               <div className="text-center">
                 <Gauge className="mx-auto h-5 w-5" aria-hidden="true" />
-                <p className="mt-1 text-3xl font-semibold">{report.globalScore}</p>
+                <p className="mt-1 text-3xl font-semibold">{report.opportunityScore}</p>
                 <p className="text-xs font-semibold text-ink/54">sur 10</p>
               </div>
             </div>
-            <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1" data-testid="copy-actions">
+            <div className="grid gap-2" data-testid="copy-actions">
               <CopyButton
-                testId="copy-title"
-                label="Copier le titre"
-                value={report.optimizedTitle}
+                testId="copy-proposal"
+                label="Copier la proposition"
+                value={report.improvedProposal}
               />
               <CopyButton
-                testId="copy-description"
-                label="Copier la description"
-                value={report.optimizedDescription}
+                testId="copy-client-reply"
+                label="Copier la réponse client"
+                value={report.clientReply}
               />
               <CopyButton testId="copy-report" label="Copier tout le rapport" value={fullReport} />
               <Link
@@ -103,99 +109,141 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
       </div>
 
       <section className="rounded-lg border border-line bg-paper p-4">
-        <SectionTitle icon={BadgeEuro} label="Prix et stratégie de vente" tone="moss" />
+        <SectionTitle icon={BadgeEuro} label="Prix et marge de manœuvre" tone="moss" />
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <PriceMetric label="Prix actuel" value={`${report.price.currentPrice} EUR`} />
+          <PriceMetric label="Prix envisagé" value={formatMoney(report.priceAnalysis.proposedPrice)} />
+          <PriceMetric label="Minimum conseillé" value={formatMoney(report.priceAnalysis.minimumPrice)} />
           <PriceMetric
-            label="Fourchette concurrents"
-            value={`${report.price.competitiveRange.min}-${report.price.competitiveRange.max} EUR`}
+            label="Prix recommandé"
+            value={formatMoney(report.priceAnalysis.recommendedPrice)}
+            emphasized
           />
-          <PriceMetric label="Vendre vite" value={`${report.price.fastSalePrice} EUR`} />
-          <PriceMetric label="Maximiser marge" value={`${report.price.marginPrice} EUR`} />
+          <PriceMetric label="Prix ambitieux" value={formatMoney(report.priceAnalysis.ambitiousPrice)} />
         </div>
-        <div className="mt-4 rounded-lg border border-line bg-white p-4">
-          <p className="text-sm font-semibold text-ink">Décision prix</p>
-          <p className="mt-2 text-sm leading-6 text-ink/72">{report.price.analysis}</p>
-          <p className="mt-3 text-xs leading-5 text-ink/54">
-            {report.price.competitiveRange.rationale}
-          </p>
-        </div>
-      </section>
-
-      <section className="grid gap-4 lg:grid-cols-[0.82fr_1.18fr]">
-        <div className="rounded-lg border border-line bg-white p-4">
-          <div className="flex items-start justify-between gap-3">
-            <SectionTitle icon={Tag} label="Titre Vinted optimisé" tone="coral" />
-            <CopyButton compact testId="copy-title-inline" label="Copier" value={report.optimizedTitle} />
+        <div className="mt-4 grid gap-3 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="rounded-lg border border-line bg-white p-4">
+            <p className="text-sm font-semibold text-ink">Analyse du prix</p>
+            <p className="mt-2 text-sm leading-6 text-ink/72">
+              {report.priceAnalysis.analysis}
+            </p>
+            <p className="mt-3 text-sm font-semibold text-moss">
+              {report.priceAnalysis.negotiationRoom}
+            </p>
           </div>
-          <p
-            className="mt-4 rounded-lg bg-paper p-3 text-lg font-semibold leading-7 text-ink"
-            data-testid="optimized-title"
-          >
-            {report.optimizedTitle}
-          </p>
-          <p className="mt-3 text-xs leading-5 text-ink/54">
-            Mots-clés prioritaires au début : type d&apos;article, marque, matière, coupe,
-            taille, style.
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-line bg-white p-4">
-          <div className="flex items-start justify-between gap-3">
-            <SectionTitle icon={CopyCheck} label="Description prête à copier" tone="moss" />
-            <CopyButton
-              compact
-              testId="copy-description-inline"
-              label="Copier"
-              value={report.optimizedDescription}
-            />
+          <div className="rounded-lg border border-line bg-white p-4">
+            <p className="text-sm font-semibold text-ink">Repères calculés</p>
+            <dl className="mt-3 space-y-3 text-sm">
+              <MetricRow
+                label="Taux implicite"
+                value={
+                  report.priceAnalysis.implicitHourlyRate === null
+                    ? "Non calculable"
+                    : `${formatMoney(report.priceAnalysis.implicitHourlyRate)}/h`
+                }
+              />
+              <MetricRow
+                label="Coûts déclarés"
+                value={formatMoney(report.priceAnalysis.estimatedCosts)}
+              />
+            </dl>
           </div>
-          <p
-            className="mt-4 whitespace-pre-line rounded-lg bg-paper p-3 text-sm leading-6 text-ink/76"
-            data-testid="optimized-description"
-          >
-            {report.optimizedDescription}
-          </p>
         </div>
-      </section>
-
-      <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-line bg-white p-4">
-          <SectionTitle icon={TriangleAlert} label="Ce qui freine la vente" tone="coral" />
-          <ul className="mt-3 space-y-2">
-            {report.weaknesses.map((weakness, index) => (
-              <li key={`${weakness}-${index}`} className="flex gap-2 text-sm leading-6 text-ink/70">
-                <CircleX className="mt-1 h-4 w-4 shrink-0 text-coral" aria-hidden="true" />
-                <span>{weakness}</span>
+        <div className="mt-3 rounded-lg border border-line bg-white p-4">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase text-ink/52">
+            <Lightbulb className="h-4 w-4 text-coral" aria-hidden="true" />
+            Hypothèses utilisées
+          </p>
+          <ul className="mt-3 grid gap-2 md:grid-cols-2">
+            {report.priceAnalysis.assumptions.map((assumption) => (
+              <li key={assumption} className="text-sm leading-5 text-ink/66">
+                {assumption}
               </li>
             ))}
           </ul>
         </div>
+      </section>
 
-        <div className="rounded-lg border border-line bg-white p-4">
-          <SectionTitle icon={SearchCheck} label="Lecture des concurrents fournis" tone="moss" />
-          <p className="mt-3 text-sm leading-6 text-ink/72">{report.competitorAnalysis.summary}</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <SignalList title="Signaux prix" items={report.competitorAnalysis.priceSignals} />
-            <SignalList title="Écarts à combler" items={report.competitorAnalysis.positioningGaps} />
-          </div>
-          <SignalList
-            title="Infos utilisées"
-            items={report.competitorAnalysis.userProvidedSignals}
-            className="mt-3"
+      <section className="rounded-lg border border-line bg-white p-4">
+        <SectionTitle icon={ClipboardCheck} label="Diagnostic de la proposition" tone="coral" />
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <DiagnosticList
+            title="Points solides"
+            items={report.quoteDiagnostic.strengths}
+            icon={FileCheck2}
+            tone="moss"
+          />
+          <DiagnosticList
+            title="À renforcer"
+            items={report.quoteDiagnostic.weaknesses}
+            icon={CircleAlert}
+            tone="coral"
+          />
+          <DiagnosticList
+            title="Risques de périmètre"
+            items={report.quoteDiagnostic.scopeRisks}
+            icon={ShieldAlert}
+            tone="coral"
+          />
+          <DiagnosticList
+            title="Informations manquantes"
+            items={report.quoteDiagnostic.missingInformation}
+            icon={Lightbulb}
+            tone="moss"
           />
         </div>
       </section>
 
-      <section className="rounded-lg border border-line bg-white p-4">
-        <SectionTitle icon={Camera} label="Photos à ajouter pour vendre plus vite" tone="moss" />
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          <AdviceCard icon={Shirt} title="Photo portée" text={report.photoAdvice.wornPhoto} />
-          <AdviceCard icon={Tag} title="Étiquette" text={report.photoAdvice.labelPhoto} />
-          <AdviceCard icon={TriangleAlert} title="Défauts" text={report.photoAdvice.flawsPhoto} />
-          <AdviceCard icon={Lightbulb} title="Matière" text={report.photoAdvice.materialPhoto} />
-          <AdviceCard icon={Ruler} title="Coupe" text={report.photoAdvice.fitPhoto} />
+      <section className="grid gap-4 xl:grid-cols-2">
+        <div className="rounded-lg border border-line bg-white p-4">
+          <div className="flex items-start justify-between gap-3">
+            <SectionTitle icon={FileCheck2} label="Proposition commerciale améliorée" tone="moss" />
+            <CopyButton
+              compact
+              testId="copy-proposal-inline"
+              label="Copier"
+              value={report.improvedProposal}
+            />
+          </div>
+          <div
+            className="mt-4 whitespace-pre-line rounded-lg bg-paper p-4 text-sm leading-6 text-ink/76"
+            data-testid="improved-proposal"
+          >
+            {report.improvedProposal}
+          </div>
         </div>
+
+        <div className="rounded-lg border border-line bg-white p-4">
+          <div className="flex items-start justify-between gap-3">
+            <SectionTitle icon={MessageSquareReply} label="Réponse client prête à envoyer" tone="coral" />
+            <CopyButton
+              compact
+              testId="copy-client-reply-inline"
+              label="Copier"
+              value={report.clientReply}
+            />
+          </div>
+          <div
+            className="mt-4 whitespace-pre-line rounded-lg bg-paper p-4 text-sm leading-6 text-ink/76"
+            data-testid="client-reply"
+          >
+            {report.clientReply}
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-lg border border-line bg-white p-4">
+        <SectionTitle icon={Scale} label="Réponses aux objections" tone="moss" />
+        {report.objectionResponses.length ? (
+          <div className="mt-4 grid gap-3 lg:grid-cols-2">
+            {report.objectionResponses.map((objection) => (
+              <ObjectionCard key={objection.objection} objection={objection} />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 rounded-lg bg-paper p-4 text-sm leading-6 text-ink/64">
+            Les réponses aux objections n’étaient pas disponibles dans ce rapport historique.
+          </p>
+        )}
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
@@ -216,12 +264,25 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
           </ol>
         </div>
 
-        <div className="rounded-lg border border-line bg-white p-4">
-          <SectionTitle icon={ClipboardList} label="Verdict final" tone="coral" />
-          <div className="mt-4 space-y-3">
-            {verdictLabels.map(([key, label]) => (
-              <VerdictRow key={key} label={label} decision={report.finalVerdict[key]} />
-            ))}
+        <div className="rounded-lg border border-coral/30 bg-coral/10 p-4">
+          <SectionTitle icon={Target} label="Verdict final" tone="coral" />
+          <p className="mt-4 text-xs font-bold uppercase text-coral">
+            {verdictLabels[report.finalVerdict.status]}
+          </p>
+          <h4 className="mt-2 text-2xl font-semibold text-ink">
+            {report.finalVerdict.headline}
+          </h4>
+          <p className="mt-3 text-sm leading-6 text-ink/72">
+            {report.finalVerdict.summary}
+          </p>
+          <div className="mt-4 rounded-lg bg-white p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-moss">
+              <TrendingUp className="h-4 w-4" aria-hidden="true" />
+              Prochain mouvement
+            </p>
+            <p className="mt-2 text-sm leading-6 text-ink/70">
+              {report.finalVerdict.nextMove}
+            </p>
           </div>
         </div>
       </section>
@@ -308,30 +369,60 @@ function SectionTitle({
   );
 }
 
-function PriceMetric({ label, value }: { label: string; value: string }) {
+function PriceMetric({
+  label,
+  value,
+  emphasized = false
+}: {
+  label: string;
+  value: string;
+  emphasized?: boolean;
+}) {
   return (
-    <div className="rounded-lg border border-line bg-white p-3">
+    <div
+      className={`rounded-lg border p-3 ${
+        emphasized ? "border-moss bg-mint" : "border-line bg-white"
+      }`}
+    >
       <p className="text-xs font-semibold uppercase tracking-normal text-ink/50">{label}</p>
       <p className="mt-2 text-xl font-semibold text-ink">{value}</p>
     </div>
   );
 }
 
-function SignalList({
+function MetricRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-b border-line pb-2 last:border-0 last:pb-0">
+      <dt className="text-ink/58">{label}</dt>
+      <dd className="font-semibold text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function DiagnosticList({
   title,
   items,
-  className = ""
+  icon: Icon,
+  tone
 }: {
   title: string;
   items: string[];
-  className?: string;
+  icon: IconType;
+  tone: "moss" | "coral";
 }) {
   return (
-    <div className={`rounded-lg bg-paper p-3 ${className}`}>
-      <p className="text-xs font-semibold uppercase tracking-normal text-ink/50">{title}</p>
-      <ul className="mt-2 space-y-2">
-        {items.map((item, index) => (
-          <li key={`${item}-${index}`} className="text-sm leading-5 text-ink/68">
+    <div className="rounded-lg border border-line bg-paper p-4">
+      <p
+        className={`flex items-center gap-2 text-sm font-semibold ${
+          tone === "moss" ? "text-moss" : "text-coral"
+        }`}
+      >
+        <Icon className="h-4 w-4" aria-hidden="true" />
+        {title}
+      </p>
+      <ul className="mt-3 space-y-2">
+        {items.map((item) => (
+          <li key={item} className="text-sm leading-5 text-ink/68">
             {item}
           </li>
         ))}
@@ -340,95 +431,69 @@ function SignalList({
   );
 }
 
-function AdviceCard({ icon: Icon, title, text }: { icon: IconType; title: string; text: string }) {
+function ObjectionCard({ objection }: { objection: ObjectionResponse }) {
   return (
-    <div className="rounded-lg border border-line bg-paper p-3">
-      <Icon className="h-4 w-4 text-moss" aria-hidden="true" />
-      <p className="mt-3 text-sm font-semibold text-ink">{title}</p>
-      <p className="mt-2 text-sm leading-5 text-ink/66">{text}</p>
+    <div className="rounded-lg border border-line bg-paper p-4">
+      <p className="font-semibold text-ink">« {objection.objection} »</p>
+      <p className="mt-3 text-sm leading-6 text-ink/68">{objection.response}</p>
     </div>
   );
 }
 
-function VerdictRow({ label, decision }: { label: string; decision: VerdictDecision }) {
-  return (
-    <div className="rounded-lg border border-line bg-paper p-3">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-ink">{label}</p>
-        <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold ${
-            decision.recommended ? "bg-coral/12 text-coral" : "bg-mint text-moss"
-          }`}
-        >
-          {decision.recommended ? (
-            <TriangleAlert className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          {decision.recommended ? "À faire" : "OK"}
-        </span>
-      </div>
-      <p className="mt-2 text-sm leading-5 text-ink/66">{decision.reason}</p>
-    </div>
-  );
-}
-
-function formatFullReport(analysis: StoredAnalysis, report: AnalysisReport) {
-  const verdictLines = verdictLabels
-    .map(([key, label]) => {
-      const decision = report.finalVerdict[key];
-      return `- ${label} : ${decision.recommended ? "À faire" : "OK"} — ${decision.reason}`;
-    })
-    .join("\n");
-
+function formatFullReport(analysis: StoredAnalysis, report: OfferAnalysisReport) {
   return [
-    `RAPPORT RESELLRADAR - ${analysis.itemName}`,
+    `RAPPORT OFFREPILOT — ${analysis.prospectName}`,
     "",
-    `Score global : ${report.globalScore}/10`,
-    cleanVerdictSummary(report.finalVerdict.summary),
+    `Score de l’opportunité : ${report.opportunityScore}/10`,
+    `Confiance : ${report.confidence.level} — ${report.confidence.reason}`,
     "",
-    "PRIX",
-    `Prix actuel : ${report.price.currentPrice} EUR`,
-    `Fourchette concurrentielle estimée : ${report.price.competitiveRange.min}-${report.price.competitiveRange.max} EUR`,
-    `Prix conseillé pour vendre vite : ${report.price.fastSalePrice} EUR`,
-    `Prix conseillé pour maximiser la marge : ${report.price.marginPrice} EUR`,
-    report.price.analysis,
+    "ANALYSE DU PRIX",
+    `Prix envisagé : ${formatMoney(report.priceAnalysis.proposedPrice)}`,
+    `Prix minimum conseillé : ${formatMoney(report.priceAnalysis.minimumPrice)}`,
+    `Prix recommandé : ${formatMoney(report.priceAnalysis.recommendedPrice)}`,
+    `Prix ambitieux : ${formatMoney(report.priceAnalysis.ambitiousPrice)}`,
+    report.priceAnalysis.analysis,
+    `Marge de négociation : ${report.priceAnalysis.negotiationRoom}`,
     "",
-    "TITRE VINTED À COPIER",
-    report.optimizedTitle,
+    "DIAGNOSTIC DU DEVIS",
+    "Points solides",
+    formatList(report.quoteDiagnostic.strengths),
+    "À renforcer",
+    formatList(report.quoteDiagnostic.weaknesses),
+    "Risques de périmètre",
+    formatList(report.quoteDiagnostic.scopeRisks),
+    "Informations manquantes",
+    formatList(report.quoteDiagnostic.missingInformation),
     "",
-    "DESCRIPTION VINTED À COPIER",
-    report.optimizedDescription,
+    "PROPOSITION COMMERCIALE",
+    report.improvedProposal,
     "",
-    "POINTS FAIBLES",
-    formatList(report.weaknesses),
+    "RÉPONSE CLIENT",
+    report.clientReply,
     "",
-    "CONCURRENTS FOURNIS",
-    report.competitorAnalysis.summary,
-    formatList(report.competitorAnalysis.priceSignals),
-    formatList(report.competitorAnalysis.positioningGaps),
+    "RÉPONSES AUX OBJECTIONS",
+    report.objectionResponses
+      .map((item) => `${item.objection}\n${item.response}`)
+      .join("\n\n"),
     "",
-    "PHOTOS À AJOUTER",
-    `- Photo portée : ${report.photoAdvice.wornPhoto}`,
-    `- Étiquette : ${report.photoAdvice.labelPhoto}`,
-    `- Défauts : ${report.photoAdvice.flawsPhoto}`,
-    `- Matière : ${report.photoAdvice.materialPhoto}`,
-    `- Coupe : ${report.photoAdvice.fitPhoto}`,
-    "",
-    "PLAN D'ACTION",
+    "PLAN D’ACTION",
     report.actionPlan.map((step, index) => `${index + 1}. ${step}`).join("\n"),
     "",
     "VERDICT FINAL",
-    verdictLines
+    `${verdictLabels[report.finalVerdict.status]} — ${report.finalVerdict.headline}`,
+    report.finalVerdict.summary,
+    `Prochain mouvement : ${report.finalVerdict.nextMove}`
   ].join("\n");
 }
 
 function formatList(items: string[]) {
-  return items.map((item) => `- ${item}`).join("\n");
+  return items.length ? items.map((item) => `- ${item}`).join("\n") : "- Non disponible";
 }
 
-function cleanVerdictSummary(summary: string) {
-  return summary.trim().toLowerCase().startsWith("verdict")
-    ? summary.trim()
-    : `Verdict : ${summary.trim()}`;
+function formatMoney(value: number) {
+  return new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0
+  }).format(value);
 }

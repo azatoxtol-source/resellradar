@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BadgeEuro, Clock3, Gauge, Search } from "lucide-react";
+import { BadgeEuro, BriefcaseBusiness, Clock3, Gauge, Search } from "lucide-react";
 import { NewAnalysisLink } from "@/components/new-analysis-link";
 import { ReportPanel } from "@/components/report-panel";
 import { getRecommendedPrice, getReportScore } from "@/lib/report-utils";
@@ -45,12 +45,9 @@ export function AnalysisHistory({
     () =>
       analyses.filter((analysis) => {
         const haystack = [
-          analysis.itemName,
-          analysis.itemType,
-          analysis.brand,
-          analysis.sizeLabel,
-          analysis.itemCondition,
-          analysis.category
+          analysis.prospectName,
+          analysis.userProfession,
+          analysis.serviceType
         ]
           .filter(Boolean)
           .join(" ")
@@ -63,12 +60,12 @@ export function AnalysisHistory({
   const selected = filtered.find((analysis) => analysis.id === selectedId) ?? filtered[0];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.78fr_1.22fr]">
+    <div className="grid gap-6 xl:grid-cols-[0.72fr_1.28fr]">
       <section className="rounded-lg border border-line bg-white p-5 shadow-soft">
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-moss">Historique</p>
-            <h2 className="mt-1 text-2xl font-semibold text-ink">Analyses enregistrées</h2>
+            <h2 className="mt-1 text-2xl font-semibold text-ink">Opportunités enregistrées</h2>
           </div>
           <Clock3 className="h-5 w-5 text-ink/44" aria-hidden="true" />
         </div>
@@ -79,7 +76,7 @@ export function AnalysisHistory({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="w-full bg-transparent text-sm outline-none"
-            placeholder="Chercher un article, une marque, une taille"
+            placeholder="Chercher un prospect, projet ou service"
           />
         </label>
 
@@ -100,11 +97,10 @@ export function AnalysisHistory({
                   <p className="text-xs font-semibold uppercase tracking-normal text-ink/48">
                     {formatDate(analysis.createdAt)}
                   </p>
-                  <p className="mt-1 truncate font-semibold text-ink">{analysis.itemName}</p>
-                  <p className="mt-1 text-sm text-ink/62">
-                    {[analysis.itemType, analysis.brand, analysis.sizeLabel]
-                      .filter(Boolean)
-                      .join(" · ") || analysis.category}
+                  <p className="mt-1 truncate font-semibold text-ink">{analysis.prospectName}</p>
+                  <p className="mt-1 flex items-center gap-2 text-sm text-ink/62">
+                    <BriefcaseBusiness className="h-4 w-4 shrink-0 text-moss" aria-hidden="true" />
+                    {analysis.serviceType ?? "Ancien rapport"}
                   </p>
                 </div>
                 <span className="rounded-lg bg-white px-2 py-1 text-sm font-semibold text-moss">
@@ -118,7 +114,7 @@ export function AnalysisHistory({
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-lg bg-white px-2 py-1 font-semibold text-ink/70">
                   <Gauge className="h-4 w-4 text-moss" aria-hidden="true" />
-                  Rouvrir le rapport
+                  Ouvrir le rapport
                 </span>
               </div>
             </button>
@@ -128,7 +124,7 @@ export function AnalysisHistory({
         <NewAnalysisLink
           className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss"
         >
-          Créer une nouvelle analyse
+          Nouvelle opportunité
         </NewAnalysisLink>
       </section>
 
@@ -137,9 +133,9 @@ export function AnalysisHistory({
           <ReportPanel analysis={selected} />
         ) : (
           <div className="rounded-lg border border-line bg-paper p-5">
-            <p className="font-semibold text-ink">Aucune analyse trouvée</p>
+            <p className="font-semibold text-ink">Aucune opportunité trouvée</p>
             <p className="mt-2 text-sm leading-6 text-ink/62">
-              Crée une première analyse pour alimenter cet espace.
+              Crée une première opportunité pour alimenter cet espace.
             </p>
           </div>
         )}

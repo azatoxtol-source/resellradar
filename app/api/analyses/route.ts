@@ -10,7 +10,12 @@ import {
 } from "@/lib/account";
 import { getSupabaseConfigStatus } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { AnalysisInput, CompetitorInput, StoredAnalysis, UserPlan } from "@/lib/types";
+import type {
+  OpportunityGoal,
+  OpportunityInput,
+  StoredAnalysis,
+  UserPlan
+} from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -19,7 +24,7 @@ export async function POST(request: Request) {
     return await createAnalysis(request);
   } catch (error) {
     if (error instanceof AnalysisGenerationError) {
-      console.error("[ResellRadar][OpenAI] Analysis generation failed", {
+      console.error("[OffrePilot][OpenAI] Opportunity analysis failed", {
         httpStatus: error.diagnostics.httpStatus,
         errorCode: error.diagnostics.errorCode,
         errorMessage: error.diagnostics.errorMessage,
@@ -65,8 +70,8 @@ async function createAnalysis(request: Request) {
   }
 
   const formData = await request.formData();
-  const input = parseAnalysisForm(formData);
-  const validationError = validateAnalysisInput(input);
+  const input = parseOpportunityForm(formData);
+  const validationError = validateOpportunityInput(input);
 
   if (validationError) {
     return NextResponse.json(
@@ -96,7 +101,7 @@ async function createAnalysis(request: Request) {
 
     if (!user) {
       return NextResponse.json(
-        { code: "AUTH_REQUIRED", error: "Connecte-toi pour lancer une analyse." },
+        { code: "AUTH_REQUIRED", error: "Connecte-toi pour analyser une opportunité." },
         { status: 401 }
       );
     }
@@ -114,7 +119,7 @@ async function createAnalysis(request: Request) {
           error:
             plan === "free"
               ? "Tu as utilisé tes 3 analyses gratuites ce mois-ci."
-              : "Tu as utilisé tes 50 analyses Pro ce mois-ci.",
+              : "Tu as utilisé tes 30 analyses Pro ce mois-ci.",
           usage: buildUsageState(plan, analysisCount)
         },
         { status: 403 }
@@ -128,14 +133,13 @@ async function createAnalysis(request: Request) {
   const analysis: StoredAnalysis = {
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
-    itemName: input.itemName,
-    itemType: input.itemType,
-    brand: input.brand,
-    sizeLabel: input.sizeLabel,
-    itemCondition: input.itemCondition,
-    category: input.category,
-    currentPrice: input.currentPrice,
-    saleGoal: input.saleGoal,
+    prospectName: input.prospectName,
+    userProfession: input.userProfession,
+    serviceType: input.serviceType,
+    proposedPrice: input.proposedPrice,
+    goal: input.goal,
+    reportVersion: "offer_v1",
+    inputPayload: input,
     report
   };
 
@@ -150,7 +154,7 @@ async function createAnalysis(request: Request) {
             error:
               plan === "free"
                 ? "Tu as utilisé tes 3 analyses gratuites ce mois-ci."
-                : "Tu as utilisé tes 50 analyses Pro ce mois-ci.",
+                : "Tu as utilisé tes 30 analyses Pro ce mois-ci.",
             usage: buildUsageState(plan, getPlanAnalysisLimit(plan))
           },
           { status: 403 }
@@ -169,50 +173,62 @@ async function createAnalysis(request: Request) {
   });
 }
 
-function validateAnalysisInput(input: AnalysisInput) {
-  if (!input.itemName || !input.itemType || !input.category || !input.itemCondition) {
-    return "Complète les informations obligatoires de l’article.";
+function validateOpportunityInput(input: OpportunityInput) {
+  if (
+    !input.prospectName ||
+    !input.userProfession ||
+    !input.serviceType ||
+    !input.clientNeed ||
+    !input.deliverables
+  ) {
+    return "Complète les informations obligatoires de l’opportunité.";
   }
 
-  if (!Number.isFinite(input.currentPrice) || input.currentPrice <= 0) {
-    return "Le prix actuel doit être supérieur à 0.";
+  if (!Number.isFinite(input.estimatedHours) || input.estimatedHours <= 0) {
+    return "Le temps de travail estimé doit être supérieur à 0.";
   }
 
-  if (!input.currentDescription) {
-    return "Ajoute une description actuelle, même courte.";
+  if (!Number.isFinite(input.proposedPrice) || input.proposedPrice <= 0) {
+    return "Le prix envisagé doit être supérieur à 0.";
   }
 
   return null;
 }
 
-function parseAnalysisForm(formData: FormData): AnalysisInput {
-  const competitors = parseCompetitors(String(formData.get("competitors") ?? ""));
-  const currentPrice = Number.parseFloat(String(formData.get("currentPrice") ?? "0"));
-  const purchasePrice = parseOptionalNumber(formData.get("purchasePrice"));
-  const observedFavorites = parseOptionalNumber(formData.get("observedFavorites"));
-  const observedViews = parseOptionalNumber(formData.get("observedViews"));
-  const saleGoalValue = String(formData.get("saleGoal") ?? "fast");
-  const photos = formData
-    .getAll("photos")
-    .filter((item): item is File => item instanceof File && item.size > 0)
-    .map((file) => `${file.name} (${Math.round(file.size / 1024)} Ko)`);
+function parseOpportunityForm(formData: FormData): OpportunityInput {
+  const goal = parseGoal(String(formData.get("goal") ?? "sign_fast"));
 
   return {
-    itemName: String(formData.get("itemName") ?? "").trim(),
-    itemType: String(formData.get("itemType") ?? "").trim(),
-    brand: String(formData.get("brand") ?? "").trim(),
-    sizeLabel: String(formData.get("sizeLabel") ?? "").trim(),
-    itemCondition: String(formData.get("itemCondition") ?? "").trim(),
-    category: String(formData.get("category") ?? "").trim(),
-    currentPrice: Number.isFinite(currentPrice) ? currentPrice : 0,
-    purchasePrice,
-    currentDescription: String(formData.get("currentDescription") ?? "").trim(),
-    competitors,
-    observedFavorites,
-    observedViews,
-    saleGoal: saleGoalValue === "margin" ? "margin" : "fast",
-    photoSummary: photos
+    prospectName: String(formData.get("prospectName") ?? "").trim(),
+    userProfession: String(formData.get("userProfession") ?? "").trim(),
+    serviceType: String(formData.get("serviceType") ?? "").trim(),
+    clientNeed: String(formData.get("clientNeed") ?? "").trim(),
+    deliverables: String(formData.get("deliverables") ?? "").trim(),
+    estimatedHours: parseRequiredNumber(formData.get("estimatedHours")),
+    estimatedCosts: parseOptionalNumber(formData.get("estimatedCosts")),
+    proposedPrice: parseRequiredNumber(formData.get("proposedPrice")),
+    clientBudget: parseOptionalNumber(formData.get("clientBudget")),
+    currentProposal: String(formData.get("currentProposal") ?? "").trim(),
+    lastClientMessage: String(formData.get("lastClientMessage") ?? "").trim(),
+    goal
   };
+}
+
+function parseGoal(value: string): OpportunityGoal {
+  if (
+    value === "protect_margin" ||
+    value === "negotiate" ||
+    value === "follow_up"
+  ) {
+    return value;
+  }
+
+  return "sign_fast";
+}
+
+function parseRequiredNumber(value: FormDataEntryValue | null) {
+  const parsed = Number.parseFloat(String(value ?? "0"));
+  return Number.isFinite(parsed) ? parsed : 0;
 }
 
 function parseOptionalNumber(value: FormDataEntryValue | null) {
@@ -220,52 +236,60 @@ function parseOptionalNumber(value: FormDataEntryValue | null) {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-function parseCompetitors(raw: string): CompetitorInput[] {
-  return raw
-    .split("\n")
-    .map((line, index) => {
-      const [labelAndMaybePrice, ...rest] = line.split("|");
-      const normalizedLine = [labelAndMaybePrice, ...rest].join(" ").trim();
-      const price = extractCurrencyPrice(normalizedLine);
-
-      return {
-        label: `Concurrent ${index + 1}`,
-        price,
-        notes: normalizedLine
-      };
-    })
-    .filter((competitor) => competitor.notes.length > 0)
-    .slice(0, 8);
-}
-
-function extractCurrencyPrice(value: string) {
-  const match = value.match(/(?:€|eur)\s*(\d+(?:[,.]\d{1,2})?)|(\d+(?:[,.]\d{1,2})?)\s*(?:€|eur)/i);
-  return match?.[1] ?? match?.[2];
-}
-
 async function persistAnalysis(
   supabase: NonNullable<Awaited<ReturnType<typeof createSupabaseServerClient>>>,
   userId: string,
   analysis: StoredAnalysis,
-  input: AnalysisInput
+  input: OpportunityInput
 ) {
-  return supabase.from("analyses").insert({
+  const legacyCompatibleRow = {
     id: analysis.id,
     user_id: userId,
-    item_name: analysis.itemName,
-    item_type: input.itemType,
-    brand: input.brand,
-    size_label: input.sizeLabel,
-    item_condition: input.itemCondition,
-    category: analysis.category,
-    current_price: analysis.currentPrice,
-    purchase_price: input.purchasePrice,
-    current_description: input.currentDescription,
-    competitors: input.competitors,
-    observed_favorites: input.observedFavorites,
-    observed_views: input.observedViews,
-    sale_goal: input.saleGoal,
-    photo_summary: input.photoSummary,
+    item_name: input.prospectName,
+    item_type: input.serviceType,
+    brand: input.userProfession,
+    size_label: null,
+    item_condition: formatGoalForLegacyColumn(input.goal),
+    category: input.serviceType,
+    current_price: input.proposedPrice,
+    purchase_price: input.estimatedCosts,
+    current_description: input.clientNeed,
+    competitors: [],
+    observed_favorites: null,
+    observed_views: null,
+    sale_goal: input.goal,
+    photo_summary: [],
     report: analysis.report
+  };
+
+  const firstAttempt = await supabase.from("analyses").insert({
+    ...legacyCompatibleRow,
+    report_version: "offer_v1",
+    input_payload: input
   });
+
+  if (!firstAttempt.error || !isMissingMigrationColumnError(firstAttempt.error.message)) {
+    return firstAttempt;
+  }
+
+  return supabase.from("analyses").insert(legacyCompatibleRow);
+}
+
+function isMissingMigrationColumnError(message: string) {
+  return (
+    message.includes("report_version") ||
+    message.includes("input_payload") ||
+    message.includes("schema cache")
+  );
+}
+
+function formatGoalForLegacyColumn(goal: OpportunityGoal) {
+  const labels: Record<OpportunityGoal, string> = {
+    sign_fast: "signer rapidement",
+    protect_margin: "protéger la marge",
+    negotiate: "négocier",
+    follow_up: "relancer"
+  };
+
+  return labels[goal];
 }

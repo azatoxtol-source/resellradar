@@ -23,11 +23,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <section>
         <p className="text-sm font-semibold uppercase tracking-normal text-moss">Connexion</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-normal text-ink sm:text-5xl">
-          Retrouve tes analyses et tes décisions prix.
+          Retrouve tes opportunités et tes décisions commerciales.
         </h1>
         <p className="mt-5 max-w-xl text-lg leading-8 text-ink/68">
-          Reprends ton historique, ouvre tes anciens rapports et continue à optimiser tes annonces
-          sans repartir de zéro. Ton quota mensuel est visible depuis le dashboard.
+          Rouvre tes rapports, récupère tes propositions et prépare la prochaine réponse client sans
+          repartir de zéro.
         </p>
         <p className="mt-6 text-sm text-ink/66">
           Pas encore de compte ?{" "}

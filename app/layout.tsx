@@ -6,11 +6,11 @@ import { SiteNav } from "@/components/site-nav";
 
 export const metadata: Metadata = {
   title: {
-    default: "ResellRadar - Analyse et optimisation d’annonces",
-    template: "%s | ResellRadar"
+    default: "OffrePilot - Prix, devis et réponses clients",
+    template: "%s | OffrePilot"
   },
   description:
-    "Analyse tes articles, trouve le bon prix et génère une annonce optimisée à partir des informations que tu fournis."
+    "Fixe ton prix, améliore ton devis et génère une réponse client prête à envoyer."
 };
 
 export default function RootLayout({

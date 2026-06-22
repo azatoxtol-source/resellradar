@@ -10,20 +10,21 @@ const tabs = [
 ];
 
 const pageTitles: Record<string, string> = {
-  "/dashboard": "Dashboard ResellRadar",
-  "/dashboard/history": "Historique des analyses",
-  "/dashboard/new-analysis": "Créer une nouvelle analyse"
+  "/dashboard": "Tableau de bord",
+  "/dashboard/history": "Historique des opportunités",
+  "/dashboard/new-opportunity": "Nouvelle opportunité",
+  "/dashboard/new-analysis": "Nouvelle opportunité"
 };
 
 export function DashboardHeader() {
   const pathname = usePathname();
-  const title = pageTitles[pathname] ?? "Dashboard ResellRadar";
+  const title = pageTitles[pathname] ?? "Tableau de bord";
 
   return (
     <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
         <p className="text-sm font-semibold uppercase tracking-normal text-moss">
-          Espace vendeur
+          Espace commercial
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-normal text-ink sm:text-4xl">
           {title}

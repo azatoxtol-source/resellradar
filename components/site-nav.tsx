@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlusCircle, Radar } from "lucide-react";
+import { Compass, PlusCircle } from "lucide-react";
 import { NewAnalysisLink } from "@/components/new-analysis-link";
 import { SignOutButton } from "@/components/sign-out-button";
 import { createSupabaseServerClient, hasSupabaseServerEnv } from "@/lib/supabase/server";
@@ -36,9 +36,9 @@ export async function SiteNav() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex min-w-0 items-center gap-2 font-semibold text-ink">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink text-paper">
-            <Radar className="h-5 w-5" aria-hidden="true" />
+            <Compass className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span className="truncate text-lg">ResellRadar</span>
+          <span className="truncate text-lg">OffrePilot</span>
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
@@ -64,7 +64,7 @@ export async function SiteNav() {
               <NewAnalysisLink
                 className="inline-flex items-center gap-2 rounded-lg bg-moss px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-ink"
               >
-                Nouvelle analyse
+                Nouvelle opportunité
               </NewAnalysisLink>
               {showAuthenticatedActions ? <SignOutButton /> : null}
             </>
@@ -77,11 +77,11 @@ export async function SiteNav() {
                 Connexion
               </Link>
               <Link
-                href="/signup?next=/dashboard/new-analysis"
+                href="/signup?next=/dashboard/new-opportunity"
                 className="inline-flex items-center gap-2 rounded-lg bg-moss px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-ink"
               >
                 <PlusCircle className="h-4 w-4" aria-hidden="true" />
-                Nouvelle analyse
+                Nouvelle opportunité
               </Link>
             </>
           )}

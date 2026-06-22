@@ -31,20 +31,20 @@ export default async function BetaPage({ searchParams }: BetaPageProps) {
           Programme bêta
         </p>
         <h1 className="mt-4 text-4xl font-semibold tracking-normal text-ink sm:text-5xl">
-          Construisons un meilleur outil pour les vendeurs.
+          Construisons un meilleur copilote pour les indépendants.
         </h1>
         <p className="mt-5 text-lg leading-8 text-ink/68">
-          Cette version est ouverte à de vrais testeurs. Les rapports fonctionnent, mais certaines
-          recommandations peuvent encore manquer de précision.
+          Les rapports fonctionnent, mais certaines recommandations peuvent encore manquer de
+          précision. Ton retour nous aide à distinguer ce qui est vraiment utile de ce qui fait
+          seulement joli sur une page.
         </p>
         <div className="mt-8 space-y-5">
           <div className="flex items-start gap-3">
             <MessageSquareText className="mt-1 h-5 w-5 shrink-0 text-moss" aria-hidden="true" />
             <div>
-              <h2 className="font-semibold text-ink">Dis-nous ce qui t’aide vraiment</h2>
+              <h2 className="font-semibold text-ink">Dis-nous ce qui t’aide à avancer</h2>
               <p className="mt-1 text-sm leading-6 text-ink/62">
-                Prix conseillé, titre, description, conseils photos ou historique : chaque retour
-                compte.
+                Prix, diagnostic, proposition, réponse client ou historique : chaque retour compte.
               </p>
             </div>
           </div>

@@ -64,10 +64,10 @@ export function BetaFeedbackForm({ analysisId }: BetaFeedbackFormProps) {
           Ton avis sera utilisé pour améliorer les analyses de la bêta.
         </p>
         <Link
-          href="/dashboard/new-analysis"
+          href="/dashboard/new-opportunity"
           className="mt-5 inline-flex rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss"
         >
-          Analyser un autre article
+          Analyser une autre opportunité
         </Link>
       </div>
     );
@@ -77,7 +77,7 @@ export function BetaFeedbackForm({ analysisId }: BetaFeedbackFormProps) {
     <form onSubmit={handleSubmit} className="rounded-lg border border-line bg-white p-5 shadow-soft">
       <div>
         <p className="text-sm font-semibold text-moss">Ton expérience</p>
-        <h2 className="mt-1 text-2xl font-semibold text-ink">Aide-nous à améliorer ResellRadar</h2>
+        <h2 className="mt-1 text-2xl font-semibold text-ink">Aide-nous à améliorer OffrePilot</h2>
         <p className="mt-2 text-sm leading-6 text-ink/62">
           Deux minutes suffisent. Ne partage aucune donnée personnelle ou confidentielle.
         </p>

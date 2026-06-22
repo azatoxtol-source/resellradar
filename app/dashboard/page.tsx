@@ -13,18 +13,17 @@ export default async function DashboardPage() {
             {usage.plan === "pro" ? "Plan Pro actif" : "Plan gratuit"}
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-ink">
-            Pilote tes annonces Vinted avec des décisions prix claires.
+            Transforme chaque demande client en prochaine étape claire.
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-ink/66">
-            Crée une analyse, sauvegarde le rapport dans ton compte et retrouve ton historique
-            vendeur à tout moment. ResellRadar reste basé uniquement sur les informations que tu
-            fournis.
+            Analyse le prix, renforce le périmètre et récupère une proposition ainsi qu’une réponse
+            client prêtes à envoyer. Chaque rapport reste accessible dans ton historique.
           </p>
         </div>
         <NewAnalysisLink
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-moss"
         >
-          Créer une nouvelle analyse
+          Créer une opportunité
         </NewAnalysisLink>
       </section>
 

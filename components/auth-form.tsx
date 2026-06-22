@@ -37,7 +37,7 @@ export function AuthForm({ mode, nextPath = "/dashboard" }: AuthFormProps) {
 
     if (supabaseStatus === "demo") {
       localStorage.setItem(
-        "resellradar_demo_session",
+        "offrepilot_demo_session",
         JSON.stringify({ email, createdAt: new Date().toISOString() })
       );
       router.push(nextPath);
@@ -116,7 +116,7 @@ export function AuthForm({ mode, nextPath = "/dashboard" }: AuthFormProps) {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="w-full bg-transparent text-sm outline-none"
-              placeholder="toi@boutique.fr"
+              placeholder="toi@studio.fr"
             />
           </span>
         </label>

@@ -11,7 +11,7 @@ type NewAnalysisLinkProps = {
 };
 
 export function NewAnalysisLink({
-  children = "Nouvelle analyse",
+  children = "Nouvelle opportunité",
   className
 }: NewAnalysisLinkProps) {
   const router = useRouter();
@@ -28,15 +28,15 @@ export function NewAnalysisLink({
     }
 
     event.preventDefault();
-    router.push(`/dashboard/new-analysis?fresh=${Date.now()}`);
+    router.push(`/dashboard/new-opportunity?fresh=${Date.now()}`);
   }
 
   return (
     <Link
-      href="/dashboard/new-analysis"
+      href="/dashboard/new-opportunity"
       onClick={handleClick}
       className={className}
-      data-testid="new-analysis-link"
+      data-testid="new-opportunity-link"
     >
       <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
       {children}

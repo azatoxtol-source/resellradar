@@ -13,7 +13,7 @@ export function PricingCta({ plan, highlighted }: PricingCtaProps) {
   if (plan === "free") {
     return (
       <Link
-        href="/signup?next=/dashboard/new-analysis"
+        href="/signup?next=/dashboard/new-opportunity"
         className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:border-ink/30"
       >
         Créer mon compte gratuit

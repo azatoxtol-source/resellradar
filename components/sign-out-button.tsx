@@ -13,6 +13,7 @@ export function SignOutButton() {
       await supabase.auth.signOut();
     }
 
+    localStorage.removeItem("offrepilot_demo_session");
     localStorage.removeItem("resellradar_demo_session");
     router.push("/");
     router.refresh();

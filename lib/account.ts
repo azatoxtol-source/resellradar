@@ -1,12 +1,12 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { demoAnalyses } from "@/lib/demo-data";
-import { coerceAnalysisReport } from "@/lib/report-utils";
+import { normalizeStoredAnalysis } from "@/lib/report-utils";
 import { getSupabaseConfigStatus } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { StoredAnalysis, UsageState, UserPlan, UserProfile } from "@/lib/types";
 
 export const FREE_ANALYSIS_LIMIT = 3;
-export const PRO_ANALYSIS_LIMIT = 50;
+export const PRO_ANALYSIS_LIMIT = 30;
 
 export class SupabaseDataError extends Error {
   constructor(message: string) {
@@ -14,20 +14,6 @@ export class SupabaseDataError extends Error {
     this.name = "SupabaseDataError";
   }
 }
-
-type AnalysisRow = {
-  id: string;
-  created_at: string;
-  item_name: string;
-  item_type: string | null;
-  brand: string | null;
-  size_label: string | null;
-  item_condition: string | null;
-  category: string;
-  current_price: number | string;
-  sale_goal: "fast" | "margin" | null;
-  report: unknown;
-};
 
 type ProfileRow = {
   id: string;
@@ -69,7 +55,7 @@ export async function getDashboardAccountData(): Promise<AccountData> {
   if (configStatus === "demo") {
     return {
       user: null,
-      profile: { id: "demo-user", email: "demo@resellradar.local", plan: "free" },
+      profile: { id: "demo-user", email: "demo@offrepilot.local", plan: "free" },
       usage: buildUsageState("free", demoAnalyses.length, true),
       analyses: demoAnalyses
     };
@@ -182,6 +168,48 @@ export async function countUserAnalyses(supabase: SupabaseClient, userId: string
   return count ?? 0;
 }
 
+export async function fetchUserAnalyses(supabase: SupabaseClient, userId: string) {
+  const { data, error } = await supabase
+    .from("analyses")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    throw new SupabaseDataError("Impossible de charger l'historique des opportunités.");
+  }
+
+  return (data ?? [])
+    .map(mapAnalysisRow)
+    .filter((analysis): analysis is StoredAnalysis => analysis !== null);
+}
+
+function mapAnalysisRow(row: Record<string, unknown>) {
+  return normalizeStoredAnalysis({
+    id: row.id,
+    createdAt: row.created_at,
+    prospectName: row.report_version === "offer_v1" ? row.item_name : undefined,
+    userProfession: row.report_version === "offer_v1" ? row.brand : undefined,
+    serviceType: row.report_version === "offer_v1" ? row.item_type : undefined,
+    proposedPrice: row.current_price,
+    goal: row.report_version === "offer_v1" ? row.sale_goal : undefined,
+    reportVersion: row.report_version,
+    inputPayload: row.input_payload,
+    itemName: row.item_name,
+    itemType: row.item_type,
+    brand: row.brand,
+    category: row.category,
+    currentPrice: row.current_price,
+    saleGoal: row.sale_goal,
+    report: row.report
+  });
+}
+
+function normalizePlan(plan: string | null | undefined): UserPlan {
+  return plan === "pro" ? "pro" : "free";
+}
+
 function getCurrentMonthStart() {
   const now = new Date();
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -190,47 +218,4 @@ function getCurrentMonthStart() {
 function getNextMonthStart() {
   const now = new Date();
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
-}
-
-export async function fetchUserAnalyses(supabase: SupabaseClient, userId: string) {
-  const { data, error } = await supabase
-    .from("analyses")
-    .select(
-      "id, created_at, item_name, item_type, brand, size_label, item_condition, category, current_price, sale_goal, report"
-    )
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(50);
-
-  if (error) {
-    throw new SupabaseDataError("Impossible de charger l'historique des analyses.");
-  }
-
-  return ((data ?? []) as AnalysisRow[]).map(mapAnalysisRow);
-}
-
-export function mapAnalysisRow(row: AnalysisRow): StoredAnalysis {
-  const currentPrice = Number(row.current_price);
-
-  return {
-    id: row.id,
-    createdAt: row.created_at,
-    itemName: row.item_name,
-    itemType: row.item_type ?? undefined,
-    brand: row.brand ?? undefined,
-    sizeLabel: row.size_label ?? undefined,
-    itemCondition: row.item_condition ?? undefined,
-    category: row.category,
-    currentPrice: Number.isFinite(currentPrice) ? currentPrice : 0,
-    saleGoal: row.sale_goal === "margin" ? "margin" : "fast",
-    report: coerceAnalysisReport(row.report, {
-      currentPrice: Number.isFinite(currentPrice) ? currentPrice : 0,
-      itemName: row.item_name,
-      category: row.category
-    })
-  };
-}
-
-function normalizePlan(plan: string | null | undefined): UserPlan {
-  return plan === "pro" ? "pro" : "free";
 }

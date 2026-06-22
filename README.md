@@ -1,83 +1,101 @@
-# ResellRadar
+# OffrePilot
 
-ResellRadar est une application Next.js pour analyser une annonce de revente textile à partir des
-informations fournies par l'utilisateur. Aucun scraping automatique ni accès à un compte
-marketplace n'est utilisé.
+OffrePilot est un SaaS Next.js pour freelances, indépendants et micro-entrepreneurs. Il transforme
+les informations d'une opportunité commerciale en recommandation de prix, diagnostic de
+proposition, réponse client, réponses aux objections et plan d'action.
+
+Workflow principal :
+
+```text
+Nouvelle opportunité -> analyse IA -> rapport actionnable -> historique
+```
+
+L'application n'envoie aucun message et ne modifie aucun devis automatiquement. L'utilisateur
+fournit lui-même le contexte, relit les recommandations et décide de ce qu'il souhaite envoyer.
 
 ## Stack
 
-- Next.js 15 et Tailwind CSS
-- Supabase Auth, Postgres et Row Level Security
-- OpenAI API pour les rapports
-- Vercel pour l'hébergement
+- Next.js 15 et React 19
+- Tailwind CSS
+- Supabase Auth et PostgreSQL
+- OpenAI API
+- Déploiement Vercel
 
 ## Variables d'environnement
 
-Copier `.env.example` vers `.env.local` pour le développement. Ne jamais committer `.env.local`.
+Créer `.env.local` à partir de `.env.example`.
 
 | Variable | Requise | Exposition | Usage |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Oui | Client et serveur | URL du projet Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Oui | Client et serveur | Clé anonyme/publishable Supabase |
-| `OPENAI_API_KEY` | Oui | Serveur uniquement | Génération des rapports |
-| `OPENAI_MODEL` | Non | Serveur uniquement | Modèle OpenAI, défaut `gpt-4o-mini` |
-| `NEXT_PUBLIC_APP_URL` | Oui en production | Client et serveur | URL canonique de production |
+| `NEXT_PUBLIC_SUPABASE_URL` | Oui avec Supabase | Client et serveur | URL du projet Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Oui avec Supabase | Client et serveur | Clé anonyme/publishable protégée par les RLS |
 | `SUPABASE_SERVICE_ROLE_KEY` | Non | Serveur uniquement | Inutilisée actuellement, laisser vide |
+| `OPENAI_API_KEY` | Oui en production | Serveur uniquement | Génération du rapport |
+| `OPENAI_MODEL` | Recommandée | Serveur uniquement | Modèle OpenAI, `gpt-4o-mini` par défaut |
+| `NEXT_PUBLIC_APP_URL` | Oui en production | Client et serveur | URL canonique sans slash final |
 
-La service role key contourne les RLS. ResellRadar n'en a pas besoin : les analyses et retours
-bêta utilisent la session de l'utilisateur et les politiques RLS. Ne jamais préfixer une clé
-secrète avec `NEXT_PUBLIC_`.
+Ne jamais préfixer une clé privée avec `NEXT_PUBLIC_`. OffrePilot n'utilise pas la service role key :
+les écritures sont effectuées avec la session de l'utilisateur et les RLS.
+
+Si les deux variables publiques Supabase sont absentes, l'application passe en mode démo local. Si
+une seule des deux est définie, l'application affiche une erreur de configuration.
 
 ## Configuration Supabase
 
-1. Créer un projet sur Supabase.
-2. Dans **Project Settings > API**, récupérer l'URL du projet et la clé anonyme/publishable.
-3. Ouvrir **SQL Editor**, créer une nouvelle requête et exécuter tout le contenu de
-   `supabase/schema.sql`.
+1. Créer un projet dans Supabase.
+2. Ouvrir **Project Settings > API** et récupérer l'URL ainsi que la clé anonyme/publishable.
+3. Ouvrir **SQL Editor**, coller le contenu de `supabase/schema.sql`, puis exécuter le script.
 4. Vérifier dans **Table Editor** la présence de `profiles`, `analyses` et `beta_feedback`.
-5. Vérifier dans **Authentication > Policies** que les RLS sont actives.
 
-Le schéma crée :
+Le schéma ajoute notamment :
 
-- un profil `free` automatiquement à l'inscription ;
-- des analyses isolées par `user_id` ;
-- des quotas mensuels de 3 analyses en Gratuit et 50 en Pro ;
-- des retours bêta privés, insérables uniquement par l'utilisateur connecté ;
-- aucune règle permettant à un utilisateur de se promouvoir lui-même en Pro.
+- un profil `free` à chaque inscription ;
+- des analyses liées à `user_id` ;
+- `report_version` pour distinguer les formats de rapport ;
+- `input_payload jsonb` pour conserver le formulaire de l'opportunité ;
+- 3 analyses mensuelles en Gratuit et 30 en Pro ;
+- des retours bêta liés uniquement aux analyses de leur propriétaire.
 
-Après toute modification de `supabase/schema.sql`, réexécuter le fichier complet dans SQL Editor.
-Il est conçu pour être relançable.
+Le script est additif : les anciennes colonnes et les anciens rapports restent conservés. Les
+rapports créés avant OffrePilot sont détectés comme `resell_v1` et adaptés à l'affichage du nouvel
+historique.
 
-## Callbacks Supabase
+### RLS
+
+Les politiques empêchent un utilisateur :
+
+- de lire ou créer une analyse pour un autre `user_id` ;
+- de relier un feedback à l'analyse d'un autre compte ;
+- de modifier lui-même son plan ;
+- de contourner le quota mensuel avec des requêtes simultanées.
+
+## Supabase Auth
 
 Dans **Authentication > URL Configuration** :
 
-### Développement local
+### Local
 
 - Site URL : `http://localhost:3000`
 - Redirect URL : `http://localhost:3000/**`
-- Si l'application tourne sur le port 3002 : `http://127.0.0.1:3002/**`
+
+Ajouter aussi l'URL locale réellement utilisée si le port change, par exemple :
+
+```text
+http://127.0.0.1:3002/**
+```
 
 ### Production Vercel
 
-Remplacer le domaine d'exemple par le domaine réellement attribué :
+- Site URL : `https://offrepilot.example.com`
+- Redirect URL exacte : `https://offrepilot.example.com/auth/callback`
 
-- Site URL : `https://resellradar.example.com`
-- Redirect URL exacte : `https://resellradar.example.com/auth/callback`
-
-Une URL exacte est préférable en production.
-
-### Previews Vercel
-
-Pour tester l'authentification sur les previews, ajouter :
+Pour tester les previews Vercel, ajouter un motif limité au compte ou à l'équipe :
 
 ```text
-https://*-<team-or-account-slug>.vercel.app/**
+https://*-VOTRE-SLUG.vercel.app/**
 ```
 
-Remplacer `<team-or-account-slug>` par le slug Vercel réel. Le code utilise l'origine courante du
-navigateur pour `emailRedirectTo`, donc une preview revient sur sa propre URL une fois le motif
-autorisé dans Supabase.
+Éviter un wildcard global comme `https://*.vercel.app/**`.
 
 ## Lancement local
 
@@ -86,9 +104,9 @@ corepack pnpm install
 corepack pnpm dev
 ```
 
-Ouvrir `http://localhost:3000`.
+Ouvrir ensuite l'URL affichée par Next.js.
 
-Contrôles avant déploiement :
+Commandes de validation :
 
 ```bash
 corepack pnpm typecheck
@@ -96,24 +114,26 @@ corepack pnpm lint
 corepack pnpm build
 ```
 
-## Test fonctionnel
+## Parcours de test
 
-1. Créer un compte avec un email de test.
-2. Confirmer l'email si cette option est active dans Supabase.
-3. Se connecter et ouvrir **Nouvelle analyse**.
-4. Générer un rapport et vérifier le titre, la description et les boutons de copie.
-5. Ouvrir **Historique** et vérifier que le rapport est sauvegardé.
-6. Cliquer sur **Donner mon avis** et envoyer un retour bêta.
-7. Vérifier la ligne dans `beta_feedback` depuis le dashboard Supabase.
-8. Avec un second compte, vérifier que les analyses du premier compte ne sont pas visibles.
-9. Vérifier qu'après 3 analyses mensuelles le plan Gratuit affiche le CTA Pro.
+1. Créer un compte avec une adresse de test.
+2. Confirmer l'adresse email.
+3. Se connecter et ouvrir **Nouvelle opportunité**.
+4. Renseigner besoin, livrables, temps, coûts, prix et contexte client.
+5. Générer le rapport et vérifier les trois boutons de copie.
+6. Ouvrir l'historique et rouvrir le rapport.
+7. Générer trois opportunités avec un compte gratuit et vérifier le blocage de la suivante.
+8. Envoyer un retour bêta depuis un rapport.
+9. Avec un second compte, vérifier que les opportunités du premier restent invisibles.
 
-Le plan Pro reste affiché comme **bientôt disponible**. Aucun paiement Stripe n'est actif.
+Le plan Pro est affiché comme bientôt disponible. Stripe, les PDF, le CRM et l'envoi automatique
+de messages ne sont pas intégrés.
 
 ## Déploiement Vercel
 
-1. Importer le dépôt dans Vercel avec le framework **Next.js**.
-2. Dans **Project Settings > Environment Variables**, ajouter :
+1. Importer le dépôt Git dans Vercel.
+2. Conserver le preset **Next.js** et les commandes automatiques.
+3. Ajouter aux environnements Production et Preview :
 
 ```text
 NEXT_PUBLIC_SUPABASE_URL
@@ -123,28 +143,20 @@ OPENAI_MODEL
 NEXT_PUBLIC_APP_URL
 ```
 
-3. Appliquer les variables aux environnements **Production** et **Preview**.
-4. Définir `NEXT_PUBLIC_APP_URL` avec l'URL de production, sans slash final.
-5. Laisser `SUPABASE_SERVICE_ROLE_KEY` absente tant qu'aucune fonctionnalité serveur ne la requiert.
-6. Déployer, puis ajouter l'URL de production et le motif de preview aux Redirect URLs Supabase.
-7. Redéployer après toute modification de variable : Vercel n'applique les changements qu'aux
-   nouveaux déploiements.
+`SUPABASE_SERVICE_ROLE_KEY` doit rester absente tant qu'aucune fonction d'administration serveur
+ne la nécessite.
 
-Pour une preview, `NEXT_PUBLIC_APP_URL` peut rester l'URL canonique de production : les callbacks
-d'inscription utilisent en priorité l'origine courante de la preview.
+4. Déployer une première fois.
+5. Remplacer `NEXT_PUBLIC_APP_URL` par l'URL de production finale, sans slash terminal.
+6. Relancer un déploiement pour appliquer la nouvelle valeur.
+7. Ajouter l'URL finale et `/auth/callback` dans Supabase Auth.
 
-## Vérification après déploiement
+## Sécurité et erreurs
 
-- La landing et `/beta` sont accessibles.
-- `/dashboard` redirige vers `/login` sans session.
-- Inscription, confirmation email et connexion fonctionnent sur le domaine Vercel.
-- Une analyse appelle OpenAI et est sauvegardée dans Supabase.
-- L'historique n'affiche que les données du compte connecté.
-- Le retour bêta est enregistré.
-- Le plan Pro est visible mais son bouton de paiement reste désactivé.
-
-## Sources de configuration
-
-- [Supabase Auth Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
-- [Supabase API keys](https://supabase.com/docs/guides/api/api-keys)
-- [Vercel Environment Variables](https://vercel.com/docs/environment-variables)
+- La clé OpenAI reste côté serveur.
+- Les logs OpenAI indiquent le statut HTTP, le code, le modèle et la présence de la clé sans
+  afficher sa valeur.
+- Les réponses distinguent session absente, Supabase mal configuré, quota atteint et OpenAI
+  indisponible.
+- Le rapport ne prétend pas connaître un tarif de marché. Il utilise uniquement les informations
+  fournies et affiche ses hypothèses.

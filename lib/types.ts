@@ -1,91 +1,94 @@
-export type CompetitorInput = {
-  label: string;
-  price?: string;
-  notes: string;
+export type OpportunityGoal =
+  | "sign_fast"
+  | "protect_margin"
+  | "negotiate"
+  | "follow_up";
+
+export type OpportunityInput = {
+  prospectName: string;
+  userProfession: string;
+  serviceType: string;
+  clientNeed: string;
+  deliverables: string;
+  estimatedHours: number;
+  estimatedCosts?: number;
+  proposedPrice: number;
+  clientBudget?: number;
+  currentProposal: string;
+  lastClientMessage: string;
+  goal: OpportunityGoal;
 };
 
-export type AnalysisInput = {
-  itemName: string;
-  itemType: string;
-  brand: string;
-  sizeLabel: string;
-  itemCondition: string;
-  category: string;
-  currentPrice: number;
-  purchasePrice?: number;
-  currentDescription: string;
-  competitors: CompetitorInput[];
-  observedFavorites?: number;
-  observedViews?: number;
-  saleGoal: "fast" | "margin";
-  photoSummary: string[];
-};
-
-export type PriceRecommendation = {
-  currentPrice: number;
-  competitiveRange: {
-    min: number;
-    max: number;
-    rationale: string;
-  };
-  fastSalePrice: number;
-  marginPrice: number;
-  analysis: string;
-};
-
-export type CompetitorAnalysis = {
-  summary: string;
-  priceSignals: string[];
-  positioningGaps: string[];
-  userProvidedSignals: string[];
-};
-
-export type PhotoAdvice = {
-  wornPhoto: string;
-  labelPhoto: string;
-  flawsPhoto: string;
-  materialPhoto: string;
-  fitPhoto: string;
-};
-
-export type VerdictDecision = {
-  recommended: boolean;
+export type OpportunityConfidence = {
+  level: "low" | "medium" | "high";
   reason: string;
 };
 
-export type FinalVerdict = {
-  keepPrice: VerdictDecision;
-  lowerPrice: VerdictDecision;
-  improveTitle: VerdictDecision;
-  retakePhotos: VerdictDecision;
-  addMeasurements: VerdictDecision;
-  summary: string;
+export type OpportunityPriceAnalysis = {
+  proposedPrice: number;
+  minimumPrice: number;
+  recommendedPrice: number;
+  ambitiousPrice: number;
+  implicitHourlyRate: number | null;
+  estimatedCosts: number;
+  negotiationRoom: string;
+  analysis: string;
+  assumptions: string[];
 };
 
-export type AnalysisReport = {
-  globalScore: number;
-  price: PriceRecommendation;
-  optimizedTitle: string;
-  optimizedDescription: string;
+export type QuoteDiagnostic = {
+  strengths: string[];
   weaknesses: string[];
-  competitorAnalysis: CompetitorAnalysis;
-  photoAdvice: PhotoAdvice;
-  actionPlan: string[];
-  finalVerdict: FinalVerdict;
+  scopeRisks: string[];
+  missingInformation: string[];
 };
+
+export type ObjectionResponse = {
+  objection: string;
+  response: string;
+};
+
+export type OpportunityVerdictStatus =
+  | "send"
+  | "raise_price"
+  | "reduce_scope"
+  | "clarify"
+  | "negotiate"
+  | "follow_up";
+
+export type OpportunityFinalVerdict = {
+  status: OpportunityVerdictStatus;
+  headline: string;
+  summary: string;
+  nextMove: string;
+};
+
+export type OfferAnalysisReport = {
+  reportVersion: "offer_v1";
+  opportunityScore: number;
+  confidence: OpportunityConfidence;
+  priceAnalysis: OpportunityPriceAnalysis;
+  quoteDiagnostic: QuoteDiagnostic;
+  improvedProposal: string;
+  clientReply: string;
+  objectionResponses: ObjectionResponse[];
+  actionPlan: string[];
+  finalVerdict: OpportunityFinalVerdict;
+};
+
+export type ReportVersion = "offer_v1" | "resell_v1";
 
 export type StoredAnalysis = {
   id: string;
   createdAt: string;
-  itemName: string;
-  itemType?: string;
-  brand?: string;
-  sizeLabel?: string;
-  itemCondition?: string;
-  category: string;
-  currentPrice: number;
-  saleGoal?: "fast" | "margin";
-  report: AnalysisReport;
+  prospectName: string;
+  userProfession?: string;
+  serviceType?: string;
+  proposedPrice: number;
+  goal?: OpportunityGoal;
+  reportVersion: ReportVersion;
+  inputPayload?: Partial<OpportunityInput>;
+  report: OfferAnalysisReport;
 };
 
 export type UserPlan = "free" | "pro";

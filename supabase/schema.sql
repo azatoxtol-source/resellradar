@@ -79,6 +79,8 @@ create table if not exists public.analyses (
   observed_views integer,
   sale_goal text not null default 'fast',
   photo_summary jsonb not null default '[]'::jsonb,
+  report_version text not null default 'resell_v1',
+  input_payload jsonb not null default '{}'::jsonb,
   report jsonb not null,
   created_at timestamptz not null default now()
 );
@@ -91,6 +93,8 @@ alter table public.analyses add column if not exists purchase_price numeric(10, 
 alter table public.analyses add column if not exists observed_favorites integer;
 alter table public.analyses add column if not exists observed_views integer;
 alter table public.analyses add column if not exists sale_goal text not null default 'fast';
+alter table public.analyses add column if not exists report_version text not null default 'resell_v1';
+alter table public.analyses add column if not exists input_payload jsonb not null default '{}'::jsonb;
 
 create index if not exists analyses_user_created_idx
   on public.analyses (user_id, created_at desc);
@@ -130,7 +134,7 @@ begin
   where id = new.user_id;
 
   monthly_limit := case
-    when coalesce(current_plan, 'free') = 'pro' then 50
+    when coalesce(current_plan, 'free') = 'pro' then 30
     else 3
   end;
 

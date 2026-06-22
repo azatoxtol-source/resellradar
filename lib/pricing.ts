@@ -6,26 +6,26 @@ export const pricingPlans: PricingPlan[] = [
     name: "Gratuit",
     price: "0 EUR",
     cadence: "par mois",
-    description: "Pour tester ResellRadar sur tes prochains articles.",
+    description: "Pour tester OffrePilot sur tes prochaines demandes clients.",
     features: [
-      "3 analyses chaque mois",
-      "Rapport IA complet",
+      "3 opportunités chaque mois",
+      "Rapport commercial complet",
       "Historique sauvegardé",
-      "Titres et descriptions prêts à copier",
+      "Proposition et réponse client à copier",
       "Aucune carte bancaire"
     ]
   },
   {
     key: "pro",
     name: "Pro",
-    price: "12,90 EUR",
+    price: "19 EUR",
     cadence: "par mois",
-    description: "Pour vendeurs réguliers, friperies et petits catalogues.",
+    description: "Pour les freelances et indépendants qui vendent régulièrement leurs prestations.",
     features: [
-      "50 analyses chaque mois",
-      "Objectif vente rapide ou marge maximale",
+      "30 opportunités chaque mois",
+      "Analyse du prix et du périmètre",
+      "Réponses aux objections",
       "Historique complet par compte",
-      "Rapports IA prêts à copier",
       "Quota remis à zéro chaque mois"
     ],
     highlighted: true

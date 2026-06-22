@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Radar } from "lucide-react";
+import { Compass } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -7,11 +7,11 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-center lg:px-8">
         <div className="flex items-center gap-3">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-ink text-white">
-            <Radar className="h-4 w-4" aria-hidden="true" />
+            <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
-            <p className="font-semibold text-ink">ResellRadar</p>
-            <p className="text-xs text-ink/52">Décide mieux. Publie plus vite.</p>
+            <p className="font-semibold text-ink">OffrePilot</p>
+            <p className="text-xs text-ink/52">Prix clair. Proposition solide.</p>
           </div>
         </div>
         <nav aria-label="Navigation de pied de page" className="flex flex-wrap gap-x-5 gap-y-2">
@@ -25,7 +25,7 @@ export function SiteFooter() {
             Connexion
           </Link>
           <Link
-            href="/signup?next=/dashboard/new-analysis"
+            href="/signup?next=/dashboard/new-opportunity"
             className="text-sm font-semibold text-moss"
           >
             Commencer gratuitement

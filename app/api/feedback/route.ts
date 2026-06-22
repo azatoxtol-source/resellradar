@@ -97,7 +97,7 @@ export async function POST(request: Request) {
   });
 
   if (error) {
-    console.error("[ResellRadar][BetaFeedback] Insert failed", {
+    console.error("[OffrePilot][BetaFeedback] Insert failed", {
       code: error.code,
       message: error.message
     });
