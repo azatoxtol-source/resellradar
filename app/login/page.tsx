@@ -25,11 +25,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <h1 className="mt-3 text-4xl font-semibold tracking-normal text-ink sm:text-5xl">
           Retrouve tes opportunités et tes décisions commerciales.
         </h1>
-        <p className="mt-5 max-w-xl text-lg leading-8 text-ink/68">
+        <p className="mt-5 max-w-xl text-lg leading-8 text-muted">
           Rouvre tes rapports, récupère tes propositions et prépare la prochaine réponse client sans
           repartir de zéro.
         </p>
-        <p className="mt-6 text-sm text-ink/66">
+        <p className="mt-6 text-sm text-white/66">
           Pas encore de compte ?{" "}
           <Link
             href={`/signup?next=${encodeURIComponent(nextPath)}`}

@@ -33,7 +33,7 @@ export default async function BetaPage({ searchParams }: BetaPageProps) {
         <h1 className="mt-4 text-4xl font-semibold tracking-normal text-ink sm:text-5xl">
           Construisons un meilleur copilote pour les indépendants.
         </h1>
-        <p className="mt-5 text-lg leading-8 text-ink/68">
+        <p className="mt-5 text-lg leading-8 text-muted">
           Les rapports fonctionnent, mais certaines recommandations peuvent encore manquer de
           précision. Ton retour nous aide à distinguer ce qui est vraiment utile de ce qui fait
           seulement joli sur une page.
@@ -43,7 +43,7 @@ export default async function BetaPage({ searchParams }: BetaPageProps) {
             <MessageSquareText className="mt-1 h-5 w-5 shrink-0 text-moss" aria-hidden="true" />
             <div>
               <h2 className="font-semibold text-ink">Dis-nous ce qui t’aide à avancer</h2>
-              <p className="mt-1 text-sm leading-6 text-ink/62">
+              <p className="mt-1 text-sm leading-6 text-muted">
                 Prix, diagnostic, proposition, réponse client ou historique : chaque retour compte.
               </p>
             </div>
@@ -52,7 +52,7 @@ export default async function BetaPage({ searchParams }: BetaPageProps) {
             <LockKeyhole className="mt-1 h-5 w-5 shrink-0 text-moss" aria-hidden="true" />
             <div>
               <h2 className="font-semibold text-ink">Retour privé</h2>
-              <p className="mt-1 text-sm leading-6 text-ink/62">
+              <p className="mt-1 text-sm leading-6 text-muted">
                 Ton message est associé à ton compte uniquement pour comprendre le contexte du test.
               </p>
             </div>
@@ -63,12 +63,12 @@ export default async function BetaPage({ searchParams }: BetaPageProps) {
       {canSubmitFeedback ? (
         <BetaFeedbackForm analysisId={analysis} />
       ) : (
-        <section className="rounded-lg border border-line bg-white p-6 shadow-soft">
+        <section className="glass-panel p-6">
           <MessageSquareText className="h-6 w-6 text-moss" aria-hidden="true" />
           <h2 className="mt-4 text-2xl font-semibold text-ink">
             Connecte-toi pour envoyer ton retour.
           </h2>
-          <p className="mt-2 text-sm leading-6 text-ink/62">
+          <p className="mt-2 text-sm leading-6 text-muted">
             Cela nous permet de relier ton avis au bon rapport sans te demander de le décrire une
             seconde fois.
           </p>
@@ -76,7 +76,7 @@ export default async function BetaPage({ searchParams }: BetaPageProps) {
             href={`/login?next=${encodeURIComponent(
               analysis ? `/beta?analysis=${analysis}` : "/beta"
             )}`}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss"
+            className="primary-action mt-6"
           >
             Se connecter
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

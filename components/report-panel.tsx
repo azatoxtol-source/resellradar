@@ -52,16 +52,16 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
   const isLegacy = analysis.reportVersion === "resell_v1";
 
   return (
-    <article className="space-y-4" data-testid="report-panel">
-      <div className="overflow-hidden rounded-lg border border-ink bg-ink text-white shadow-soft">
+    <article className="min-w-0 space-y-4" data-testid="report-panel">
+      <div className="overflow-hidden rounded-lg border border-white/15 bg-panelStrong text-white shadow-metal">
         <div className="grid gap-5 p-5 lg:grid-cols-[1fr_auto] lg:items-start">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-normal text-amber">
+              <span className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.05] px-3 py-1.5 text-xs font-bold uppercase tracking-normal text-chrome">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 Rapport commercial
               </span>
-              <span className="rounded-lg bg-mint px-3 py-1.5 text-xs font-bold uppercase tracking-normal text-moss">
+              <span className="rounded-lg border border-moss/25 bg-mint px-3 py-1.5 text-xs font-bold uppercase tracking-normal text-moss">
                 {isLegacy ? "Ancien format conservé" : "Prêt à utiliser"}
               </span>
             </div>
@@ -77,11 +77,11 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-[auto_1fr] lg:grid-cols-1">
-            <div className="grid h-24 w-24 place-items-center rounded-lg bg-white text-ink">
+            <div className="grid h-24 w-24 place-items-center rounded-lg bg-chrome text-void shadow-soft">
               <div className="text-center">
                 <Gauge className="mx-auto h-5 w-5" aria-hidden="true" />
                 <p className="mt-1 text-3xl font-semibold">{report.opportunityScore}</p>
-                <p className="text-xs font-semibold text-ink/54">sur 10</p>
+                <p className="text-xs font-semibold text-void/55">sur 10</p>
               </div>
             </div>
             <div className="grid gap-2" data-testid="copy-actions">
@@ -108,7 +108,7 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
         </div>
       </div>
 
-      <section className="rounded-lg border border-line bg-paper p-4">
+      <section className="workspace-section p-4">
         <SectionTitle icon={BadgeEuro} label="Prix et marge de manœuvre" tone="moss" />
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <PriceMetric label="Prix envisagé" value={formatMoney(report.priceAnalysis.proposedPrice)} />
@@ -121,16 +121,16 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
           <PriceMetric label="Prix ambitieux" value={formatMoney(report.priceAnalysis.ambitiousPrice)} />
         </div>
         <div className="mt-4 grid gap-3 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="rounded-lg border border-line bg-white p-4">
+          <div className="rounded-lg border border-white/10 bg-void/60 p-4">
             <p className="text-sm font-semibold text-ink">Analyse du prix</p>
-            <p className="mt-2 text-sm leading-6 text-ink/72">
+            <p className="mt-2 text-sm leading-6 text-white/72">
               {report.priceAnalysis.analysis}
             </p>
             <p className="mt-3 text-sm font-semibold text-moss">
               {report.priceAnalysis.negotiationRoom}
             </p>
           </div>
-          <div className="rounded-lg border border-line bg-white p-4">
+          <div className="rounded-lg border border-white/10 bg-void/60 p-4">
             <p className="text-sm font-semibold text-ink">Repères calculés</p>
             <dl className="mt-3 space-y-3 text-sm">
               <MetricRow
@@ -148,14 +148,14 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
             </dl>
           </div>
         </div>
-        <div className="mt-3 rounded-lg border border-line bg-white p-4">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase text-ink/52">
+        <div className="mt-3 rounded-lg border border-white/10 bg-void/60 p-4">
+          <p className="flex items-center gap-2 text-xs font-semibold uppercase text-muted">
             <Lightbulb className="h-4 w-4 text-coral" aria-hidden="true" />
             Hypothèses utilisées
           </p>
           <ul className="mt-3 grid gap-2 md:grid-cols-2">
             {report.priceAnalysis.assumptions.map((assumption) => (
-              <li key={assumption} className="text-sm leading-5 text-ink/66">
+              <li key={assumption} className="text-sm leading-5 text-muted">
                 {assumption}
               </li>
             ))}
@@ -163,7 +163,7 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
         </div>
       </section>
 
-      <section className="rounded-lg border border-line bg-white p-4">
+      <section className="workspace-section p-4">
         <SectionTitle icon={ClipboardCheck} label="Diagnostic de la proposition" tone="coral" />
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <DiagnosticList
@@ -194,7 +194,7 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-2">
-        <div className="rounded-lg border border-line bg-white p-4">
+        <div className="workspace-section p-4">
           <div className="flex items-start justify-between gap-3">
             <SectionTitle icon={FileCheck2} label="Proposition commerciale améliorée" tone="moss" />
             <CopyButton
@@ -205,14 +205,14 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
             />
           </div>
           <div
-            className="mt-4 whitespace-pre-line rounded-lg bg-paper p-4 text-sm leading-6 text-ink/76"
+            className="workspace-document mt-4 whitespace-pre-line p-4 text-sm leading-6"
             data-testid="improved-proposal"
           >
             {report.improvedProposal}
           </div>
         </div>
 
-        <div className="rounded-lg border border-line bg-white p-4">
+        <div className="workspace-section p-4">
           <div className="flex items-start justify-between gap-3">
             <SectionTitle icon={MessageSquareReply} label="Réponse client prête à envoyer" tone="coral" />
             <CopyButton
@@ -223,7 +223,7 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
             />
           </div>
           <div
-            className="mt-4 whitespace-pre-line rounded-lg bg-paper p-4 text-sm leading-6 text-ink/76"
+            className="workspace-document mt-4 whitespace-pre-line p-4 text-sm leading-6"
             data-testid="client-reply"
           >
             {report.clientReply}
@@ -231,7 +231,7 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
         </div>
       </section>
 
-      <section className="rounded-lg border border-line bg-white p-4">
+      <section className="workspace-section p-4">
         <SectionTitle icon={Scale} label="Réponses aux objections" tone="moss" />
         {report.objectionResponses.length ? (
           <div className="mt-4 grid gap-3 lg:grid-cols-2">
@@ -240,20 +240,20 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
             ))}
           </div>
         ) : (
-          <p className="mt-4 rounded-lg bg-paper p-4 text-sm leading-6 text-ink/64">
+          <p className="mt-4 rounded-lg border border-white/8 bg-void/65 p-4 text-sm leading-6 text-muted">
             Les réponses aux objections n’étaient pas disponibles dans ce rapport historique.
           </p>
         )}
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="rounded-lg border border-line bg-white p-4">
+        <div className="workspace-section p-4">
           <SectionTitle icon={ListChecks} label="Plan d’action en 5 étapes" tone="moss" />
           <ol className="mt-4 space-y-3">
             {report.actionPlan.slice(0, 5).map((step, index) => (
               <li
                 key={`${step}-${index}`}
-                className="grid grid-cols-[2rem_1fr] gap-3 text-sm leading-6 text-ink/72"
+                className="grid grid-cols-[2rem_1fr] gap-3 text-sm leading-6 text-white/72"
               >
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-mint text-sm font-bold text-moss">
                   {index + 1}
@@ -264,7 +264,7 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
           </ol>
         </div>
 
-        <div className="rounded-lg border border-coral/30 bg-coral/10 p-4">
+        <div className="rounded-lg border border-coral/35 bg-coral/[0.08] p-4 shadow-soft">
           <SectionTitle icon={Target} label="Verdict final" tone="coral" />
           <p className="mt-4 text-xs font-bold uppercase text-coral">
             {verdictLabels[report.finalVerdict.status]}
@@ -272,15 +272,15 @@ export function ReportPanel({ analysis }: ReportPanelProps) {
           <h4 className="mt-2 text-2xl font-semibold text-ink">
             {report.finalVerdict.headline}
           </h4>
-          <p className="mt-3 text-sm leading-6 text-ink/72">
+          <p className="mt-3 text-sm leading-6 text-white/72">
             {report.finalVerdict.summary}
           </p>
-          <div className="mt-4 rounded-lg bg-white p-4">
+          <div className="mt-4 rounded-lg border border-white/10 bg-void/60 p-4">
             <p className="flex items-center gap-2 text-sm font-semibold text-moss">
               <TrendingUp className="h-4 w-4" aria-hidden="true" />
               Prochain mouvement
             </p>
-            <p className="mt-2 text-sm leading-6 text-ink/70">
+            <p className="mt-2 text-sm leading-6 text-white/70">
               {report.finalVerdict.nextMove}
             </p>
           </div>
@@ -316,8 +316,8 @@ function CopyButton({
       data-testid={testId}
       className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition ${
         compact
-          ? "border border-line bg-white px-3 py-2 text-xs text-ink hover:border-ink/30"
-          : "bg-white px-3 py-2 text-sm text-ink hover:bg-mint"
+          ? "border border-white/12 bg-white/[0.045] px-3 py-2 text-xs text-white hover:border-white/30 hover:bg-white/[0.08]"
+          : "bg-chrome px-3 py-2 text-sm text-void hover:bg-white"
       }`}
       aria-label={label}
     >
@@ -381,10 +381,12 @@ function PriceMetric({
   return (
     <div
       className={`rounded-lg border p-3 ${
-        emphasized ? "border-moss bg-mint" : "border-line bg-white"
+        emphasized
+          ? "border-moss/45 bg-mint shadow-soft"
+          : "border-white/10 bg-void/60"
       }`}
     >
-      <p className="text-xs font-semibold uppercase tracking-normal text-ink/50">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-normal text-muted">{label}</p>
       <p className="mt-2 text-xl font-semibold text-ink">{value}</p>
     </div>
   );
@@ -392,8 +394,8 @@ function PriceMetric({
 
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line pb-2 last:border-0 last:pb-0">
-      <dt className="text-ink/58">{label}</dt>
+    <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-2 last:border-0 last:pb-0">
+      <dt className="text-muted">{label}</dt>
       <dd className="font-semibold text-ink">{value}</dd>
     </div>
   );
@@ -411,7 +413,7 @@ function DiagnosticList({
   tone: "moss" | "coral";
 }) {
   return (
-    <div className="rounded-lg border border-line bg-paper p-4">
+    <div className="rounded-lg border border-white/10 bg-void/60 p-4">
       <p
         className={`flex items-center gap-2 text-sm font-semibold ${
           tone === "moss" ? "text-moss" : "text-coral"
@@ -422,7 +424,7 @@ function DiagnosticList({
       </p>
       <ul className="mt-3 space-y-2">
         {items.map((item) => (
-          <li key={item} className="text-sm leading-5 text-ink/68">
+          <li key={item} className="text-sm leading-5 text-white/68">
             {item}
           </li>
         ))}
@@ -433,9 +435,9 @@ function DiagnosticList({
 
 function ObjectionCard({ objection }: { objection: ObjectionResponse }) {
   return (
-    <div className="rounded-lg border border-line bg-paper p-4">
+    <div className="rounded-lg border border-white/10 bg-void/60 p-4">
       <p className="font-semibold text-ink">« {objection.objection} »</p>
-      <p className="mt-3 text-sm leading-6 text-ink/68">{objection.response}</p>
+      <p className="mt-3 text-sm leading-6 text-white/68">{objection.response}</p>
     </div>
   );
 }

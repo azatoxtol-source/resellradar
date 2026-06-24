@@ -50,11 +50,11 @@ export function DashboardOverview({ analyses, usage }: DashboardOverviewProps) {
     <div className="space-y-5">
       <section className="grid gap-4 md:grid-cols-3">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-lg border border-line bg-white p-5 shadow-soft">
+          <div key={stat.label} className="workspace-panel p-5">
             <stat.icon className="h-5 w-5 text-moss" aria-hidden="true" />
-            <p className="mt-4 text-sm font-semibold text-ink/60">{stat.label}</p>
+            <p className="mt-4 text-sm font-semibold text-muted">{stat.label}</p>
             <p className="mt-1 text-3xl font-semibold text-ink">{stat.value}</p>
-            <p className="mt-2 text-sm text-ink/62">{stat.detail}</p>
+            <p className="mt-2 text-sm text-muted">{stat.detail}</p>
           </div>
         ))}
       </section>
@@ -67,7 +67,7 @@ export function DashboardOverview({ analyses, usage }: DashboardOverviewProps) {
               <h2 className="mt-1 text-2xl font-semibold text-ink">
                 Tes rapports restent disponibles.
               </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-ink/66">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
                 {usage.plan === "free"
                   ? "Le plan Pro permettra de passer de 3 à 30 opportunités analysées par mois."
                   : "Ton quota Pro sera remis à zéro au début du mois prochain."}
@@ -75,7 +75,7 @@ export function DashboardOverview({ analyses, usage }: DashboardOverviewProps) {
             </div>
             <Link
               href="/pricing"
-              className="inline-flex w-fit items-center justify-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss"
+              className="primary-action w-fit"
             >
               {usage.plan === "free" ? "Découvrir Pro" : "Voir mon offre"}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function DashboardOverview({ analyses, usage }: DashboardOverviewProps) {
         </section>
       ) : null}
 
-      <section className="rounded-lg border border-line bg-white p-5 shadow-soft">
+      <section className="workspace-panel p-5">
         <div>
           <p className="flex items-center gap-2 text-sm font-semibold text-moss">
             <Clock3 className="h-4 w-4" aria-hidden="true" />
@@ -93,16 +93,16 @@ export function DashboardOverview({ analyses, usage }: DashboardOverviewProps) {
           <h2 className="mt-1 text-2xl font-semibold text-ink">Dernières opportunités</h2>
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-lg border border-line">
+        <div className="mt-5 overflow-hidden rounded-lg border border-white/15">
           {recentAnalyses.length ? (
-            <div className="divide-y divide-line">
+            <div className="divide-y divide-white/15">
               {recentAnalyses.map((analysis) => (
                 <div
                   key={analysis.id}
-                  className="grid gap-3 bg-paper p-4 md:grid-cols-[0.8fr_1.35fr_0.55fr_0.7fr_auto] md:items-center"
+                  className="grid gap-3 bg-void/80 p-4 transition hover:bg-white/[0.045] md:grid-cols-[0.8fr_1.35fr_0.55fr_0.7fr_auto] md:items-center"
                 >
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-normal text-ink/48">
+                    <p className="text-xs font-semibold uppercase tracking-normal text-muted">
                       {formatDate(analysis.createdAt)}
                     </p>
                     <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-ink">
@@ -112,16 +112,16 @@ export function DashboardOverview({ analyses, usage }: DashboardOverviewProps) {
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink">{analysis.prospectName}</p>
-                    <p className="mt-1 text-sm text-ink/62">
+                    <p className="mt-1 text-sm text-muted">
                       {analysis.userProfession ?? "Opportunité commerciale"}
                     </p>
                   </div>
-                  <div className="inline-flex w-fit items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-moss">
+                  <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-moss/20 bg-mint px-3 py-2 text-sm font-semibold text-moss">
                     <Gauge className="h-4 w-4" aria-hidden="true" />
                     {getReportScore(analysis.report)}/10
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-normal text-ink/48">
+                    <p className="text-xs font-semibold uppercase tracking-normal text-muted">
                       Prix recommandé
                     </p>
                     <p className="mt-1 font-semibold text-ink">
@@ -130,7 +130,7 @@ export function DashboardOverview({ analyses, usage }: DashboardOverviewProps) {
                   </div>
                   <Link
                     href={`/dashboard/history?analysis=${analysis.id}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:border-moss hover:text-moss"
+                    className="secondary-action px-3 py-2"
                   >
                     Rouvrir
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -142,11 +142,11 @@ export function DashboardOverview({ analyses, usage }: DashboardOverviewProps) {
             <div className="bg-paper p-5">
               <BriefcaseBusiness className="h-5 w-5 text-moss" aria-hidden="true" />
               <p className="mt-3 font-semibold text-ink">Aucune opportunité pour le moment</p>
-              <p className="mt-2 text-sm leading-6 text-ink/62">
+              <p className="mt-2 text-sm leading-6 text-muted">
                 Analyse une demande client pour commencer ton historique commercial.
               </p>
               <NewAnalysisLink
-                className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss"
+                className="primary-action mt-4"
               >
                 Nouvelle opportunité
               </NewAnalysisLink>

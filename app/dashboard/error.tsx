@@ -10,26 +10,26 @@ export default function DashboardError({
   reset: () => void;
 }) {
   return (
-    <section className="rounded-lg border border-coral/30 bg-white p-6 shadow-soft">
+    <section className="rounded-lg border border-coral/30 bg-panel p-6 shadow-soft">
       <AlertTriangle className="h-6 w-6 text-coral" aria-hidden="true" />
       <h2 className="mt-4 text-2xl font-semibold text-ink">
-        Impossible de charger ton espace vendeur
+        Impossible de charger ton espace commercial
       </h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-ink/66">
+      <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
         La connexion à Supabase a échoué. Vérifie la configuration du projet et réessaie.
       </p>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss"
+          className="primary-action"
         >
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
           Réessayer
         </button>
         <Link
           href="/"
-          className="inline-flex items-center justify-center rounded-lg border border-line bg-white px-4 py-3 text-sm font-semibold text-ink"
+          className="secondary-action"
         >
           Retour à l’accueil
         </Link>

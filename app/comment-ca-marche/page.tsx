@@ -72,9 +72,9 @@ const inputs = [
 export default function HowItWorksPage() {
   return (
     <main>
-      <section className="border-b border-line bg-ink text-white">
+      <section className="border-b border-white/10 bg-void text-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <p className="text-sm font-semibold uppercase text-amber">Comment ça marche</p>
+          <p className="eyebrow">Comment ça marche</p>
           <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight tracking-normal sm:text-6xl">
             De la demande client à une proposition prête à défendre.
           </h1>
@@ -84,7 +84,7 @@ export default function HowItWorksPage() {
           </p>
           <Link
             href="/signup?next=/dashboard/new-opportunity"
-            className="mt-8 inline-flex items-center gap-2 rounded-lg bg-amber px-5 py-3 text-sm font-bold text-ink transition hover:bg-mint"
+            className="primary-action mt-8 px-5"
           >
             Analyser ma première opportunité
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -94,38 +94,38 @@ export default function HowItWorksPage() {
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <p className="text-sm font-semibold uppercase text-coral">Le parcours</p>
+          <p className="eyebrow">Le parcours</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-normal text-ink sm:text-4xl">
             Cinq étapes, de la mission au rapport sauvegardé.
           </h2>
         </div>
-        <div className="mt-10 divide-y divide-line border-y border-line">
+        <div className="mt-10 divide-y divide-white/10 border-y border-white/10">
           {steps.map((step) => (
             <article
               key={step.number}
               className="grid gap-5 py-7 md:grid-cols-[80px_52px_1fr] md:items-start"
             >
               <p className="text-2xl font-semibold text-coral">{step.number}</p>
-              <span className="grid h-11 w-11 place-items-center rounded-lg bg-mint text-moss">
+              <span className="grid h-11 w-11 place-items-center rounded-lg border border-moss/25 bg-mint text-moss">
                 <step.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
                 <h3 className="text-xl font-semibold text-ink">{step.title}</h3>
-                <p className="mt-2 max-w-3xl text-sm leading-7 text-ink/66">{step.text}</p>
+                <p className="mt-2 max-w-3xl text-sm leading-7 text-muted">{step.text}</p>
               </div>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="border-y border-line bg-white">
+      <section className="border-y border-white/10 bg-panel">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase text-moss">Ce que tu fournis</p>
+            <p className="eyebrow">Ce que tu fournis</p>
             <h2 className="mt-3 text-3xl font-semibold tracking-normal text-ink">
               Plus le périmètre est précis, plus la recommandation devient défendable.
             </h2>
-            <p className="mt-4 text-sm leading-7 text-ink/66">
+            <p className="mt-4 text-sm leading-7 text-muted">
               Tu peux néanmoins commencer avec un brouillon. Le rapport indique son niveau de
               confiance, les hypothèses utilisées et les informations à demander au prospect.
             </p>
@@ -135,7 +135,7 @@ export default function HowItWorksPage() {
               <div key={input.title}>
                 <input.icon className="h-5 w-5 text-coral" aria-hidden="true" />
                 <h3 className="mt-3 font-semibold text-ink">{input.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-ink/62">{input.text}</p>
+                <p className="mt-2 text-sm leading-6 text-muted">{input.text}</p>
               </div>
             ))}
           </div>
@@ -143,7 +143,7 @@ export default function HowItWorksPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-8 rounded-lg border border-line bg-ink p-6 text-white md:grid-cols-[auto_1fr_auto] md:items-center">
+        <div className="grid gap-8 rounded-lg border border-white/10 bg-panelStrong p-6 text-white shadow-metal md:grid-cols-[auto_1fr_auto] md:items-center">
           <span className="grid h-12 w-12 place-items-center rounded-lg bg-white/10 text-amber">
             <LockKeyhole className="h-5 w-5" aria-hidden="true" />
           </span>
@@ -156,7 +156,7 @@ export default function HowItWorksPage() {
           </div>
           <Link
             href="/pricing"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:bg-mint"
+            className="primary-action"
           >
             Voir les offres
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

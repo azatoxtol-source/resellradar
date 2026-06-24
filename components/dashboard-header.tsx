@@ -23,7 +23,7 @@ export function DashboardHeader() {
   return (
     <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-normal text-moss">
+        <p className="eyebrow">
           Espace commercial
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-normal text-ink sm:text-4xl">
@@ -32,7 +32,7 @@ export function DashboardHeader() {
       </div>
       <nav
         aria-label="Navigation du dashboard"
-        className="flex gap-2 overflow-x-auto rounded-lg border border-line bg-white p-1"
+        className="flex gap-2 overflow-x-auto rounded-lg border border-white/15 bg-panel p-1"
       >
         {tabs.map((tab) => {
           const isActive = pathname === tab.href;
@@ -44,8 +44,8 @@ export function DashboardHeader() {
               aria-current={isActive ? "page" : undefined}
               className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
                 isActive
-                  ? "bg-ink text-white"
-                  : "text-ink/70 hover:bg-paper hover:text-ink"
+                  ? "bg-chrome text-void"
+                  : "text-white/68 hover:bg-white/[0.05] hover:text-white"
               }`}
             >
               <tab.icon className="h-4 w-4" aria-hidden="true" />

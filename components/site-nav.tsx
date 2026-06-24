@@ -32,11 +32,11 @@ export async function SiteNav() {
     : publicLinks;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/88 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-void/88 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex min-w-0 items-center gap-2 font-semibold text-ink">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink text-paper">
-            <Compass className="h-5 w-5" aria-hidden="true" />
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/15 bg-white/[0.06] text-chrome shadow-soft">
+            <Compass className="h-5 w-5 text-moss" aria-hidden="true" />
           </span>
           <span className="truncate text-lg">OffrePilot</span>
         </Link>
@@ -46,7 +46,7 @@ export async function SiteNav() {
             <Link
               key={link.href}
               href={link.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-ink/72 transition hover:bg-white hover:text-ink"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-white/68 transition hover:bg-white/[0.06] hover:text-white"
             >
               {link.label}
             </Link>
@@ -62,9 +62,10 @@ export async function SiteNav() {
           {showAppActions ? (
             <>
               <NewAnalysisLink
-                className="inline-flex items-center gap-2 rounded-lg bg-moss px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-ink"
+                className="primary-action px-3 py-2"
               >
-                Nouvelle opportunité
+                <span className="hidden sm:inline">Nouvelle opportunité</span>
+                <span className="sm:hidden">Analyser</span>
               </NewAnalysisLink>
               {showAuthenticatedActions ? <SignOutButton /> : null}
             </>
@@ -72,16 +73,17 @@ export async function SiteNav() {
             <>
               <Link
                 href="/login"
-                className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-ink transition hover:bg-white sm:inline-flex"
+                className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-white/72 transition hover:bg-white/[0.06] hover:text-white sm:inline-flex"
               >
                 Connexion
               </Link>
               <Link
                 href="/signup?next=/dashboard/new-opportunity"
-                className="inline-flex items-center gap-2 rounded-lg bg-moss px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-ink"
+                className="primary-action px-3 py-2"
               >
                 <PlusCircle className="h-4 w-4" aria-hidden="true" />
-                Nouvelle opportunité
+                <span className="hidden sm:inline">Nouvelle opportunité</span>
+                <span className="sm:hidden">Analyser</span>
               </Link>
             </>
           )}

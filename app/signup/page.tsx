@@ -18,15 +18,15 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
         <h1 className="mt-3 text-4xl font-semibold tracking-normal text-ink sm:text-5xl">
           Prépare une proposition plus solide en quelques minutes.
         </h1>
-        <p className="mt-5 max-w-xl text-lg leading-8 text-ink/68">
+        <p className="mt-5 max-w-xl text-lg leading-8 text-muted">
           Crée ton compte, analyse 3 opportunités chaque mois et garde tes rapports au même endroit.
         </p>
-        <div className="mt-6 grid gap-3 text-sm font-semibold text-ink/70">
+        <div className="mt-6 grid gap-3 text-sm font-semibold text-white/72">
           <p>1. Décris la mission et le contexte client.</p>
           <p>2. Reçois ton prix conseillé et ton diagnostic.</p>
           <p>3. Copie la proposition et la réponse prêtes à envoyer.</p>
         </div>
-        <p className="mt-6 text-sm text-ink/66">
+        <p className="mt-6 text-sm text-white/66">
           Déjà inscrit ?{" "}
           <Link
             href={`/login?next=${encodeURIComponent(nextPath)}`}

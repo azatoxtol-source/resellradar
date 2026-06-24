@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { getSupabaseConfigStatus } from "@/lib/supabase/config";
+import { isUnauthenticatedError } from "@/lib/supabase/auth-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     error: authError
   } = await supabase!.auth.getUser();
 
-  if (authError && !isAuthSessionMissingError(authError)) {
+  if (authError && !isUnauthenticatedError(authError)) {
     return NextResponse.json(
       { error: "Supabase ne répond pas. Réessaie dans quelques instants." },
       { status: 503 }

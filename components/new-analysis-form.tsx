@@ -186,7 +186,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
 
   if (currentUsage.isLimitReached && !result) {
     return (
-      <section className="rounded-lg border border-coral/30 bg-white p-6 shadow-soft">
+      <section className="rounded-lg border border-coral/30 bg-panel p-6 shadow-soft">
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <span className="grid h-12 w-12 place-items-center rounded-lg bg-coral/10 text-coral">
@@ -198,7 +198,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
                 ? "Tes 3 analyses gratuites ont été utilisées."
                 : "Tes 30 analyses Pro ont été utilisées."}
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-ink/66">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
               Ton historique reste disponible. Le quota sera remis à zéro au début du mois
               prochain.
             </p>
@@ -206,7 +206,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
               {currentUsage.plan === "free" ? (
                 <Link
                   href="/pricing"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-moss"
+                  className="primary-action px-5"
                 >
                   Découvrir le plan Pro
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -214,20 +214,20 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
               ) : null}
               <Link
                 href="/dashboard/history"
-                className="inline-flex items-center justify-center rounded-lg border border-line bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:border-ink/30"
+                className="secondary-action px-5"
               >
                 Voir l’historique
               </Link>
             </div>
           </div>
-          <div className="rounded-lg border border-line bg-paper p-5">
+          <div className="rounded-lg border border-white/10 bg-void/60 p-5">
             <p className="text-sm font-semibold text-ink">
               Plan {currentUsage.plan === "pro" ? "Pro" : "Gratuit"}
             </p>
             <p className="mt-2 text-4xl font-semibold text-ink">
               {currentUsage.analysisCount}/{currentUsage.planLimit}
             </p>
-            <p className="mt-2 text-sm leading-6 text-ink/62">
+            <p className="mt-2 text-sm leading-6 text-muted">
               opportunités analysées ce mois-ci
             </p>
           </div>
@@ -241,7 +241,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
       <form
         ref={formRef}
         onSubmit={handleSubmit}
-        className="rounded-lg border border-line bg-white p-5 shadow-soft"
+        className="workspace-panel min-w-0 p-5"
       >
         <div className="flex items-start gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-mint text-moss">
@@ -249,11 +249,11 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
           </span>
           <div>
             <h2 className="text-2xl font-semibold text-ink">Nouvelle opportunité</h2>
-            <p className="mt-1 text-sm leading-6 text-ink/64">
+            <p className="mt-1 text-sm leading-6 text-muted">
               Renseigne ce que tu sais. OffrePilot signalera clairement les hypothèses et les
               informations manquantes.
             </p>
-            <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-paper px-3 py-2 text-xs font-semibold text-ink/68">
+            <p className="mt-3 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-void/60 px-3 py-2 text-xs font-semibold text-white/68">
               <Crown className="h-4 w-4 text-moss" aria-hidden="true" />
               Plan {currentUsage.plan === "pro" ? "Pro" : "Gratuit"} ·{" "}
               {currentUsage.analysisCount}/{currentUsage.planLimit} ce mois-ci
@@ -261,7 +261,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
           </div>
         </div>
 
-        <section className="mt-6 rounded-lg border border-line bg-paper p-4">
+        <section className="workspace-section mt-6 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-moss">
             <UserRound className="h-4 w-4" aria-hidden="true" />
             1. Contexte commercial
@@ -316,7 +316,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
           </div>
         </section>
 
-        <section className="mt-4 rounded-lg border border-line bg-paper p-4">
+        <section className="workspace-section mt-4 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-coral">
             <Coins className="h-4 w-4" aria-hidden="true" />
             2. Temps et prix
@@ -346,7 +346,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
           </div>
         </section>
 
-        <section className="mt-4 rounded-lg border border-line bg-paper p-4">
+        <section className="workspace-section mt-4 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-moss">
             <FileText className="h-4 w-4" aria-hidden="true" />
             3. Proposition et conversation
@@ -385,8 +385,8 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
                 key={option.value}
                 className={`cursor-pointer rounded-lg border px-4 py-3 transition ${
                   goal === option.value
-                    ? "border-ink bg-ink text-white"
-                    : "border-line bg-paper text-ink hover:border-moss"
+                    ? "border-coral/55 bg-coral/15 text-white"
+                    : "border-white/10 bg-void/60 text-white hover:border-white/25"
                 }`}
               >
                 <input
@@ -400,7 +400,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
                 <span className="block text-sm font-semibold">{option.label}</span>
                 <span
                   className={`mt-1 block text-xs leading-5 ${
-                    goal === option.value ? "text-white/68" : "text-ink/58"
+                    goal === option.value ? "text-white/72" : "text-muted"
                   }`}
                 >
                   {option.text}
@@ -420,7 +420,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-moss disabled:cursor-not-allowed disabled:opacity-60"
+            className="primary-action px-5"
           >
             {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -432,7 +432,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
           <button
             type="button"
             onClick={resetAnalysis}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:border-ink/30"
+            className="secondary-action px-5"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Réinitialiser
@@ -441,15 +441,15 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
       </form>
 
       {result ? (
-        <aside className="rounded-lg border border-line bg-white p-5 shadow-soft">
+        <aside className="workspace-panel min-w-0 p-5">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div className="flex items-start gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-ink text-white">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/15 bg-white/[0.05] text-coral">
                 <Gauge className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
                 <h2 className="text-2xl font-semibold text-ink">Rapport généré</h2>
-                <p className="mt-1 text-sm leading-6 text-ink/64">
+                <p className="mt-1 text-sm leading-6 text-muted">
                   L’opportunité est enregistrée dans ton historique.
                 </p>
               </div>
@@ -457,7 +457,7 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
             <button
               type="button"
               onClick={resetAnalysis}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-moss px-4 py-3 text-sm font-semibold text-white transition hover:bg-ink"
+              className="primary-action shrink-0"
             >
               <PlusCircle className="h-4 w-4" aria-hidden="true" />
               Nouvelle opportunité
@@ -473,10 +473,8 @@ export function NewAnalysisForm({ usage }: NewAnalysisFormProps) {
   );
 }
 
-const inputClass =
-  "mt-2 w-full rounded-lg border border-line bg-white px-3 py-3 text-sm outline-none focus:border-moss";
-const textareaClass =
-  "mt-2 w-full resize-y rounded-lg border border-line bg-white px-3 py-3 text-sm leading-6 outline-none focus:border-moss";
+const inputClass = "field-control mt-2 w-full px-3 py-3 text-sm";
+const textareaClass = "field-control mt-2 w-full resize-y px-3 py-3 text-sm leading-6";
 
 function Field({
   label,
@@ -512,7 +510,7 @@ function NumberInput({
   required?: boolean;
 }) {
   return (
-    <span className="mt-2 flex items-center rounded-lg border border-line bg-white px-3 py-3 focus-within:border-moss">
+    <span className="field-control mt-2 flex items-center px-3 py-3 focus-within:border-coral/70">
       <input
         required={required}
         min="0"
@@ -522,7 +520,7 @@ function NumberInput({
         className="w-full bg-transparent text-sm outline-none"
         placeholder={placeholder}
       />
-      <span className="shrink-0 text-xs font-semibold text-ink/52">{suffix}</span>
+      <span className="shrink-0 text-xs font-semibold text-muted">{suffix}</span>
     </span>
   );
 }

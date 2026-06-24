@@ -14,7 +14,7 @@ export function PricingCta({ plan, highlighted }: PricingCtaProps) {
     return (
       <Link
         href="/signup?next=/dashboard/new-opportunity"
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-3 text-sm font-semibold text-ink transition hover:border-ink/30"
+        className="secondary-action mt-6 w-full"
       >
         Créer mon compte gratuit
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -29,7 +29,7 @@ export function PricingCta({ plan, highlighted }: PricingCtaProps) {
       className={`mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition ${
         highlighted
           ? "cursor-not-allowed bg-white/14 text-white/72"
-          : "cursor-not-allowed border border-line bg-ink/72 text-white"
+          : "cursor-not-allowed border border-white/10 bg-white/[0.04] text-white/60"
       }`}
       title="Le paiement Pro sera activé lors du lancement commercial."
     >

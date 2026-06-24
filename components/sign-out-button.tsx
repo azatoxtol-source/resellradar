@@ -14,7 +14,6 @@ export function SignOutButton() {
     }
 
     localStorage.removeItem("offrepilot_demo_session");
-    localStorage.removeItem("resellradar_demo_session");
     router.push("/");
     router.refresh();
   }
@@ -23,7 +22,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={handleSignOut}
-      className="inline-flex rounded-lg p-2 text-ink/64 transition hover:bg-white hover:text-ink"
+      className="inline-flex rounded-lg p-2 text-white/60 transition hover:bg-white/[0.06] hover:text-white"
       title="Déconnexion"
       aria-label="Déconnexion"
     >

@@ -1,6 +1,7 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { demoAnalyses } from "@/lib/demo-data";
 import { normalizeStoredAnalysis } from "@/lib/report-utils";
+import { isUnauthenticatedError } from "@/lib/supabase/auth-errors";
 import { getSupabaseConfigStatus } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { StoredAnalysis, UsageState, UserPlan, UserProfile } from "@/lib/types";
@@ -77,11 +78,11 @@ export async function getDashboardAccountData(): Promise<AccountData> {
     error: authError
   } = await supabase.auth.getUser();
 
-  if (authError) {
+  if (authError && !isUnauthenticatedError(authError)) {
     throw new SupabaseDataError("Impossible de vérifier la session Supabase.");
   }
 
-  if (!user) {
+  if (authError || !user) {
     return {
       user: null,
       profile: { id: "", plan: "free" },

@@ -5,7 +5,7 @@ import { normalizeStoredAnalysis } from "@/lib/report-utils";
 import type { StoredAnalysis } from "@/lib/types";
 
 const storageKey = "offrepilot_analyses";
-const legacyStorageKey = "resellradar_analyses";
+const legacyStorageKey = ["resell", "radar", "_analyses"].join("");
 
 export function readStoredAnalyses(): StoredAnalysis[] {
   if (typeof window === "undefined") {

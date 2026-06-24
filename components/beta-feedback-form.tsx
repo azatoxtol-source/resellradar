@@ -57,15 +57,15 @@ export function BetaFeedbackForm({ analysisId }: BetaFeedbackFormProps) {
 
   if (status === "success") {
     return (
-      <div className="rounded-lg border border-moss/30 bg-mint p-5">
+      <div className="rounded-lg border border-moss/30 bg-mint p-5 shadow-soft">
         <CheckCircle2 className="h-6 w-6 text-moss" aria-hidden="true" />
         <h2 className="mt-4 text-2xl font-semibold text-ink">Merci, retour reçu.</h2>
-        <p className="mt-2 text-sm leading-6 text-ink/66">
+        <p className="mt-2 text-sm leading-6 text-white/68">
           Ton avis sera utilisé pour améliorer les analyses de la bêta.
         </p>
         <Link
           href="/dashboard/new-opportunity"
-          className="mt-5 inline-flex rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss"
+          className="primary-action mt-5"
         >
           Analyser une autre opportunité
         </Link>
@@ -74,11 +74,11 @@ export function BetaFeedbackForm({ analysisId }: BetaFeedbackFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-lg border border-line bg-white p-5 shadow-soft">
+    <form onSubmit={handleSubmit} className="glass-panel p-5">
       <div>
         <p className="text-sm font-semibold text-moss">Ton expérience</p>
         <h2 className="mt-1 text-2xl font-semibold text-ink">Aide-nous à améliorer OffrePilot</h2>
-        <p className="mt-2 text-sm leading-6 text-ink/62">
+        <p className="mt-2 text-sm leading-6 text-muted">
           Deux minutes suffisent. Ne partage aucune donnée personnelle ou confidentielle.
         </p>
       </div>
@@ -94,8 +94,8 @@ export function BetaFeedbackForm({ analysisId }: BetaFeedbackFormProps) {
               aria-pressed={rating === value}
               className={`grid h-10 w-10 place-items-center rounded-lg border text-sm font-bold transition ${
                 rating === value
-                  ? "border-ink bg-ink text-white"
-                  : "border-line bg-paper text-ink hover:border-moss"
+                  ? "border-coral/50 bg-coral/15 text-white"
+                  : "border-white/10 bg-void/70 text-white/72 hover:border-white/25"
               }`}
             >
               {value}
@@ -113,7 +113,7 @@ export function BetaFeedbackForm({ analysisId }: BetaFeedbackFormProps) {
               className={`cursor-pointer rounded-lg border px-3 py-3 text-sm font-semibold transition ${
                 category === option.value
                   ? "border-moss bg-mint text-moss"
-                  : "border-line bg-paper text-ink/72"
+                  : "border-white/10 bg-void/70 text-white/72"
               }`}
             >
               <input
@@ -139,7 +139,7 @@ export function BetaFeedbackForm({ analysisId }: BetaFeedbackFormProps) {
           rows={6}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          className="mt-2 w-full resize-none rounded-lg border border-line bg-paper px-3 py-3 text-sm leading-6 outline-none focus:border-moss"
+          className="field-control mt-2 w-full resize-none px-3 py-3 text-sm leading-6"
           placeholder="Qu’est-ce qui t’a aidé ? Qu’est-ce qui manquait ou semblait incorrect ?"
         />
       </label>
@@ -153,7 +153,7 @@ export function BetaFeedbackForm({ analysisId }: BetaFeedbackFormProps) {
       <button
         type="submit"
         disabled={status === "loading"}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss disabled:cursor-not-allowed disabled:opacity-60"
+        className="primary-action mt-6 w-full"
       >
         {status === "loading" ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

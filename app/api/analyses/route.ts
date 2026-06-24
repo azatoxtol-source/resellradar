@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { AnalysisGenerationError, generateAnalysisReport } from "@/lib/analysis";
 import {
   buildUsageState,
@@ -9,6 +8,7 @@ import {
   SupabaseDataError
 } from "@/lib/account";
 import { getSupabaseConfigStatus } from "@/lib/supabase/config";
+import { isUnauthenticatedError } from "@/lib/supabase/auth-errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   OpportunityGoal,
@@ -95,7 +95,7 @@ async function createAnalysis(request: Request) {
       error: authError
     } = await supabase.auth.getUser();
 
-    if (authError && !isAuthSessionMissingError(authError)) {
+    if (authError && !isUnauthenticatedError(authError)) {
       throw new SupabaseDataError("Impossible de vérifier la session utilisateur.");
     }
 

@@ -92,7 +92,7 @@ export function AuthForm({ mode, nextPath = "/dashboard" }: AuthFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-lg border border-line bg-white p-5 shadow-soft">
+    <form onSubmit={handleSubmit} className="glass-panel p-5">
       <div className="flex items-center gap-3">
         <span className="grid h-11 w-11 place-items-center rounded-lg bg-mint text-moss">
           <ShieldCheck className="h-5 w-5" aria-hidden="true" />
@@ -101,15 +101,15 @@ export function AuthForm({ mode, nextPath = "/dashboard" }: AuthFormProps) {
           <h2 className="text-xl font-semibold text-ink">
             {mode === "login" ? "Connexion" : "Créer un compte"}
           </h2>
-          <p className="text-sm text-ink/62">Email et mot de passe</p>
+          <p className="text-sm text-muted">Email et mot de passe</p>
         </div>
       </div>
 
       <div className="mt-6 space-y-4">
         <label className="block">
           <span className="text-sm font-semibold text-ink">Email</span>
-          <span className="mt-2 flex items-center gap-2 rounded-lg border border-line bg-paper px-3 py-3">
-            <Mail className="h-4 w-4 text-ink/48" aria-hidden="true" />
+          <span className="field-control mt-2 flex items-center gap-2 px-3 py-3">
+            <Mail className="h-4 w-4 text-muted" aria-hidden="true" />
             <input
               required
               type="email"
@@ -128,7 +128,7 @@ export function AuthForm({ mode, nextPath = "/dashboard" }: AuthFormProps) {
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-line bg-paper px-3 py-3 text-sm outline-none focus:border-moss"
+            className="field-control mt-2 w-full px-3 py-3 text-sm"
             placeholder="6 caractères minimum"
           />
         </label>
@@ -147,7 +147,7 @@ export function AuthForm({ mode, nextPath = "/dashboard" }: AuthFormProps) {
       <button
         type="submit"
         disabled={isLoading}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-moss disabled:cursor-not-allowed disabled:opacity-60"
+        className="primary-action mt-6 w-full"
       >
         {isLoading ? "Chargement..." : mode === "login" ? "Se connecter" : "Créer le compte"}
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
